@@ -1,1 +1,188 @@
+# MiAuto al Día
 
+Plataforma web SaaS para **talleres mecánicos** que transparenta la reparación de vehículos: el taller registra la orden de trabajo, informa el avance por etapas con fotografías y envía un presupuesto por ítems que el cliente aprueba o rechaza en línea, ítem por ítem.
+
+Proyecto de Título — Ingeniería en Informática, Iplacex.
+
+## Perfiles
+
+| Perfil | Qué hace |
+| --- | --- |
+| **Taller** | Registra clientes, vehículos y órdenes de trabajo; actualiza el estado con fotos; crea y envía presupuestos. |
+| **Cliente** | Recibe la invitación por correo, revisa el avance de su vehículo y aprueba o rechaza cada ítem del presupuesto. |
+
+Cada taller ve solo su información y cada cliente solo la suya. Taller piloto: TCcars (La Florida).
+
+## Stack
+
+| Capa | Tecnología |
+| --- | --- |
+| Frontend | React + Vite + TypeScript, React Router, Tailwind CSS, shadcn/ui |
+| Backend | NestJS (TypeScript), API REST, JWT |
+| Base de datos | PostgreSQL en Neon + Prisma |
+| Fotografías | UploadThing |
+| Correo | Resend |
+| Hosting | Vercel (frontend y backend en proyectos separados) |
+| Pruebas | Pruebas unitarias y de integración, Apache JMeter (rendimiento, carga y estrés) |
+
+## Estructura del repositorio
+
+```
+/
+├── backend/    # API REST (NestJS)
+└── frontend/   # Aplicación web (React + Vite)
+```
+
+## Requisitos
+
+- Node.js 20.19 o superior (probado con 20.20.0)
+- npm 10 o superior (probado con 11.6.2)
+
+## Cómo se inicializó el proyecto
+
+Comandos ejecutados desde la raíz del repositorio para crear cada parte:
+
+```bash
+# Backend: NestJS (versión instalada: @nestjs/core 12.6.3)
+npx @nestjs/cli new backend --package-manager npm --skip-git
+
+# Frontend: React + TypeScript con Vite (versiones instaladas: Vite 8.4.2, React 19.3.1)
+npm create vite@latest frontend -- --template react-ts
+cd frontend
+npm install
+```
+
+### Ajustes posteriores a la creación del backend
+
+`nest new` (NestJS 12) agrega por defecto el módulo de telemetría `@nestjs/observe`. Se quitó porque el proyecto no lo usa:
+
+```bash
+cd backend
+npm uninstall @nestjs/observe
+```
+
+y se dejaron `src/app.module.ts` y `src/main.ts` sin `ObserveModule` ni `ObserveInstrument`.
+
+También trae `@nestjs/mau`, la plataforma de despliegue de NestJS, que no se usa porque el backend se despliega en Vercel. Se quitó junto con el script `"deploy": "nest deploy"` de `package.json`:
+
+```bash
+cd backend
+npm uninstall @nestjs/mau
+```
+
+Herramientas que traen por defecto NestJS 12 y create-vite 9, y que se mantienen:
+
+- **Vitest** para las pruebas del backend (`npm test`, `npm run test:e2e`).
+- **oxlint** como linter en backend y frontend (`npm run lint`). En ambos `.oxlintrc.json` se activaron las reglas `"typescript/no-explicit-any": "error"`, que prohíbe el tipo `any`, y `"no-console": "error"`, que prohíbe `console.log` (los registros del backend se hacen con el `Logger` de NestJS).
+
+### Validación de datos (backend)
+
+Para validar los datos de entrada con DTO (clases que describen los datos que acepta cada endpoint):
+
+```bash
+cd backend
+npm install class-validator class-transformer
+```
+
+Versiones instaladas: class-validator 0.15.1 y class-transformer 0.5.1.
+
+- **class-validator:** decoradores de validación sobre los campos del DTO (`@IsInt()`, `@Min(0)`, `@IsEmail()`, etc.).
+- **class-transformer:** convierte el JSON recibido en una instancia del DTO y transforma tipos (por ejemplo, texto a número).
+- NestJS los usa juntos a través de `ValidationPipe`.
+
+### Configuración por variables de entorno (backend)
+
+```bash
+cd backend
+npm install @nestjs/config
+```
+
+Versión instalada: @nestjs/config 12.1.1. Lee la configuración del backend desde un archivo `.env`.
+
+El archivo `backend/.env.example` es la plantilla con todas las variables (sin valores secretos). Para trabajar en local se copia como `backend/.env`, que no se sube al repositorio:
+
+```bash
+cd backend
+cp .env.example .env
+```
+
+| Variable | Obligatoria | Descripción |
+| --- | --- | --- |
+| `PORT` | No | Puerto HTTP del servidor (por defecto 3000) |
+| `NODE_ENV` | Sí | `development`, `test` o `production` |
+| `FRONTEND_URL` | Sí | Dirección del frontend autorizada para llamar a la API (en local, `http://localhost:5173`) |
+
+Las pruebas e2e no usan `.env`: sus valores están fijos en `backend/vitest.config.e2e.ts`.
+
+### Tailwind CSS y shadcn/ui (frontend)
+
+Comandos ejecutados dentro de `frontend/`, siguiendo la guía oficial de shadcn/ui para Vite:
+
+```bash
+# 1. Tailwind CSS v4 y su plugin para Vite (versión instalada: 4.3.5)
+npm install tailwindcss @tailwindcss/vite
+
+# 2. Tipos de Node, necesarios para usar "path" en vite.config.ts
+npm install -D @types/node
+```
+
+Cambios de configuración hechos a mano antes de inicializar shadcn/ui:
+
+| Archivo | Cambio |
+| --- | --- |
+| `src/index.css` | Se reemplazó el CSS de ejemplo por `@import "tailwindcss";` |
+| `vite.config.ts` | Se agregó el plugin `tailwindcss()` y el alias `@` → `./src` en `resolve.alias` |
+| `tsconfig.json` y `tsconfig.app.json` | Se agregó `"paths": { "@/*": ["./src/*"] }` para que TypeScript entienda las rutas `@/...` |
+
+La guía oficial también agrega `"baseUrl": "."`, pero se omitió porque TypeScript 7 (el que trae el proyecto) ya no admite esa opción; `paths` funciona sin ella. En `vite.config.ts` se usa `import.meta.dirname` en lugar de `__dirname`, porque el proyecto usa módulos ES.
+
+```bash
+# 3. Inicializar shadcn/ui (CLI 4.24.1): base Radix UI, preset Nova, sin monorepo ni RTL
+npx shadcn@latest init -b radix -p nova --no-monorepo --no-rtl
+```
+
+Lo que hizo `shadcn init`:
+
+- Creó `components.json` (configuración de shadcn: estilo `radix-nova`, color base `neutral`, variables CSS, íconos `lucide` y los alias `@/components`, `@/components/ui`, `@/lib`, `@/hooks`).
+- Creó `src/lib/utils.ts` con la función `cn()`, que combina clases de Tailwind.
+- Agregó a `src/index.css` el tema (colores claro y oscuro con variables CSS, radios de borde y la fuente Geist).
+- Instaló las dependencias: `radix-ui`, `class-variance-authority`, `cn`, `lucide-react`, `tw-animate-css`, `@fontsource-variable/geist` y `shadcn`.
+
+Para agregar un componente (por ejemplo, un botón) se usa:
+
+```bash
+npx shadcn@latest add button
+```
+
+El componente se copia en `src/components/ui/` y se importa con `import { Button } from "@/components/ui/button"`.
+
+## Cómo ejecutarlo en local
+
+Clonar el repositorio e instalar las dependencias de cada parte:
+
+```bash
+cd backend && npm install
+cd ../frontend && npm install
+```
+
+Levantar cada parte en una terminal distinta:
+
+```bash
+# Backend: http://localhost:3000
+cd backend
+npm run start:dev
+```
+
+```bash
+# Frontend: http://localhost:5173
+cd frontend
+npm run dev
+```
+
+## Estado
+
+- [x] Inicialización de backend y frontend (ambos levantan en local)
+- [x] Tailwind CSS y shadcn/ui configurados en el frontend
+- [ ] Base de datos (Prisma + Neon): esquema, migraciones y datos iniciales
+- [ ] Cuentas, órdenes de trabajo, presupuestos y notificaciones
+- [ ] Pruebas y despliegue en Vercel

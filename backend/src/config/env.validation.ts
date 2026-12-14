@@ -1,0 +1,54 @@
+import 'reflect-metadata';
+import { plainToInstance, Type } from 'class-transformer';
+import {
+  IsDefined,
+  IsEnum,
+  IsInt,
+  IsUrl,
+  Max,
+  Min,
+  validateSync,
+} from 'class-validator';
+
+export enum Environment {
+  Development = 'development',
+  Test = 'test',
+  Production = 'production',
+}
+
+export class EnvironmentVariables {
+  @Type(() => Number)
+  @IsInt({ message: 'PORT debe ser un número entero' })
+  @Min(1, { message: 'PORT debe estar entre 1 y 65535' })
+  @Max(65535, { message: 'PORT debe estar entre 1 y 65535' })
+  PORT: number = 3000;
+
+  @IsDefined({ message: 'NODE_ENV es obligatoria' })
+  @IsEnum(Environment, {
+    message: 'NODE_ENV debe ser development, test o production',
+  })
+  NODE_ENV!: Environment;
+
+  @IsDefined({ message: 'FRONTEND_URL es obligatoria' })
+  @IsUrl(
+    { require_tld: false },
+    { message: 'FRONTEND_URL debe ser una URL válida' },
+  )
+  FRONTEND_URL!: string;
+}
+
+export function validateEnv(
+  config: Record<string, unknown>,
+): EnvironmentVariables {
+  const env = plainToInstance(EnvironmentVariables, config);
+  const errors = validateSync(env, { stopAtFirstError: true });
+
+  if (errors.length > 0) {
+    const messages = errors.flatMap((error) =>
+      Object.values(error.constraints ?? {}),
+    );
+    throw new Error(`Configuración inválida: ${messages.join('; ')}`);
+  }
+
+  return env;
+}
