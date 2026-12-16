@@ -25,6 +25,9 @@ interface MappedError {
 
 const GENERIC_SERVER_ERROR = 'Error interno del servidor';
 const ROUTE_NOT_FOUND = 'Recurso no encontrado';
+const INVALID_JSON_BODY = 'El cuerpo de la petición no es un JSON válido';
+
+const JSON_PARSE_FAILED = 'entity.parse.failed';
 
 const NEST_ROUTE_NOT_FOUND = /^Cannot [A-Z]+ \//;
 
@@ -116,7 +119,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
     this.logger.warn(`${prefix} ${text}`);
   }
 
-  private mapKnownError(_exception: unknown): MappedError | null {
+  private mapKnownError(exception: unknown): MappedError | null {
+    if (
+      exception instanceof HttpException &&
+      isJsonParseError(exception.cause)
+    ) {
+      return { statusCode: HttpStatus.BAD_REQUEST, message: INVALID_JSON_BODY };
+    }
     return null;
   }
 
@@ -151,4 +160,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
     }
     return exception.message;
   }
+}
+
+function isJsonParseError(cause: unknown): boolean {
+  return (
+    cause instanceof SyntaxError &&
+    'type' in cause &&
+    cause.type === JSON_PARSE_FAILED
+  );
 }

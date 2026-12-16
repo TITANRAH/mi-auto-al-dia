@@ -142,6 +142,23 @@ describe('AllExceptionsFilter', () => {
     expect(body().message).toBe('Recurso no encontrado');
   });
 
+  it('RF-01 / RF-02: un JSON mal formado responde 400 con un mensaje en español', () => {
+    const parseError = Object.assign(
+      new SyntaxError("Expected property name or '}' in JSON at position 1"),
+      { type: 'entity.parse.failed', status: 400 },
+    );
+    const { host, status, body } = createHost('/api/ordenes');
+    filter.catch(
+      new BadRequestException(parseError.message, { cause: parseError }),
+      host,
+    );
+
+    expect(status).toHaveBeenCalledWith(400);
+    expect(body().message).toBe(
+      'El cuerpo de la petición no es un JSON válido',
+    );
+  });
+
   it('RF-01: una lista de mensajes (validación) se conserva como lista', () => {
     const { host, status, body } = createHost();
     filter.catch(
