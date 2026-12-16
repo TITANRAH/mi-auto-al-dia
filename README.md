@@ -179,10 +179,41 @@ cd frontend
 npm run dev
 ```
 
+Antes de levantar el backend hay que crear su `.env` a partir de la plantilla (ver *Configuración por variables de entorno*). Si falta una variable obligatoria, el servidor no arranca e indica cuál falta.
+
+### Comprobar que el backend funciona
+
+Todas las rutas de la API llevan el prefijo `/api`. Con el backend levantado:
+
+```bash
+curl http://localhost:3000/api/health
+```
+
+Respuesta esperada (código 200):
+
+```json
+{ "status": "ok" }
+```
+
+Cualquier ruta que no exista responde 404 con el formato único de error: `statusCode`, `message`, `error`, `path` y `timestamp`.
+
+### Pruebas y calidad del backend
+
+Dentro de `backend/`:
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm test` | Pruebas unitarias |
+| `npm run test:e2e` | Pruebas de integración (levantan la aplicación y envían peticiones HTTP reales) |
+| `npm run test:cov` | Pruebas unitarias con informe de cobertura |
+| `npm run lint` | Revisión de estilo y errores con oxlint |
+| `npm run build` | Compila el proyecto |
+
 ## Estado
 
 - [x] Inicialización de backend y frontend (ambos levantan en local)
 - [x] Tailwind CSS y shadcn/ui configurados en el frontend
+- [x] Base del backend: configuración validada, prefijo `/api`, CORS, validación de datos, manejo de errores, registro y `/api/health`
 - [ ] Base de datos (Prisma + Neon): esquema, migraciones y datos iniciales
 - [ ] Cuentas, órdenes de trabajo, presupuestos y notificaciones
 - [ ] Pruebas y despliegue en Vercel
