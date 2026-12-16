@@ -7,7 +7,7 @@ import { createValidationPipe } from './common/pipes/validation.pipe.js';
 export function configureApp(app: INestApplication, frontendUrl: string): void {
   app.setGlobalPrefix('api');
 
-  app.enableCors({ origin: frontendUrl });
+  app.enableCors({ origin: [frontendUrl] });
 
   app.useGlobalPipes(createValidationPipe());
 
