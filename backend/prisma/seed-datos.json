@@ -1,0 +1,926 @@
+{
+  "fuente_territorio": "SUBDERE CUT_2018_v04 (D. Ex. 1.115/2018)",
+  "estado_orden": [
+    {
+      "id_estado": 1,
+      "nombre": "Recibido",
+      "posicion": 1
+    },
+    {
+      "id_estado": 2,
+      "nombre": "Diagnóstico",
+      "posicion": 2
+    },
+    {
+      "id_estado": 3,
+      "nombre": "Esperando aprobación",
+      "posicion": 3
+    },
+    {
+      "id_estado": 4,
+      "nombre": "Esperando repuesto",
+      "posicion": 4
+    },
+    {
+      "id_estado": 5,
+      "nombre": "En reparación",
+      "posicion": 5
+    },
+    {
+      "id_estado": 6,
+      "nombre": "Listo para retiro",
+      "posicion": 6
+    },
+    {
+      "id_estado": 7,
+      "nombre": "Entregado",
+      "posicion": 7
+    }
+  ],
+  "regiones": [
+    {
+      "codigo_cut": "01",
+      "nombre": "Tarapacá",
+      "comunas": [
+        "Iquique",
+        "Alto Hospicio",
+        "Pozo Almonte",
+        "Camiña",
+        "Colchane",
+        "Huara",
+        "Pica"
+      ]
+    },
+    {
+      "codigo_cut": "02",
+      "nombre": "Antofagasta",
+      "comunas": [
+        "Antofagasta",
+        "Mejillones",
+        "Sierra Gorda",
+        "Taltal",
+        "Calama",
+        "Ollagüe",
+        "San Pedro de Atacama",
+        "Tocopilla",
+        "María Elena"
+      ]
+    },
+    {
+      "codigo_cut": "03",
+      "nombre": "Atacama",
+      "comunas": [
+        "Copiapó",
+        "Caldera",
+        "Tierra Amarilla",
+        "Chañaral",
+        "Diego de Almagro",
+        "Vallenar",
+        "Alto del Carmen",
+        "Freirina",
+        "Huasco"
+      ]
+    },
+    {
+      "codigo_cut": "04",
+      "nombre": "Coquimbo",
+      "comunas": [
+        "La Serena",
+        "Coquimbo",
+        "Andacollo",
+        "La Higuera",
+        "Paiguano",
+        "Vicuña",
+        "Illapel",
+        "Canela",
+        "Los Vilos",
+        "Salamanca",
+        "Ovalle",
+        "Combarbalá",
+        "Monte Patria",
+        "Punitaqui",
+        "Río Hurtado"
+      ]
+    },
+    {
+      "codigo_cut": "05",
+      "nombre": "Valparaíso",
+      "comunas": [
+        "Valparaíso",
+        "Casablanca",
+        "Concón",
+        "Juan Fernández",
+        "Puchuncaví",
+        "Quintero",
+        "Viña del Mar",
+        "Isla de Pascua",
+        "Los Andes",
+        "Calle Larga",
+        "Rinconada",
+        "San Esteban",
+        "La Ligua",
+        "Cabildo",
+        "Papudo",
+        "Petorca",
+        "Zapallar",
+        "Quillota",
+        "Calera",
+        "Hijuelas",
+        "La Cruz",
+        "Nogales",
+        "San Antonio",
+        "Algarrobo",
+        "Cartagena",
+        "El Quisco",
+        "El Tabo",
+        "Santo Domingo",
+        "San Felipe",
+        "Catemu",
+        "Llaillay",
+        "Panquehue",
+        "Putaendo",
+        "Santa María",
+        "Quilpué",
+        "Limache",
+        "Olmué",
+        "Villa Alemana"
+      ]
+    },
+    {
+      "codigo_cut": "06",
+      "nombre": "Libertador General Bernardo O'Higgins",
+      "comunas": [
+        "Rancagua",
+        "Codegua",
+        "Coinco",
+        "Coltauco",
+        "Doñihue",
+        "Graneros",
+        "Las Cabras",
+        "Machalí",
+        "Malloa",
+        "Mostazal",
+        "Olivar",
+        "Peumo",
+        "Pichidegua",
+        "Quinta de Tilcoco",
+        "Rengo",
+        "Requínoa",
+        "San Vicente",
+        "Pichilemu",
+        "La Estrella",
+        "Litueche",
+        "Marchihue",
+        "Navidad",
+        "Paredones",
+        "San Fernando",
+        "Chépica",
+        "Chimbarongo",
+        "Lolol",
+        "Nancagua",
+        "Palmilla",
+        "Peralillo",
+        "Placilla",
+        "Pumanque",
+        "Santa Cruz"
+      ]
+    },
+    {
+      "codigo_cut": "07",
+      "nombre": "Maule",
+      "comunas": [
+        "Talca",
+        "Constitución",
+        "Curepto",
+        "Empedrado",
+        "Maule",
+        "Pelarco",
+        "Pencahue",
+        "Río Claro",
+        "San Clemente",
+        "San Rafael",
+        "Cauquenes",
+        "Chanco",
+        "Pelluhue",
+        "Curicó",
+        "Hualañé",
+        "Licantén",
+        "Molina",
+        "Rauco",
+        "Romeral",
+        "Sagrada Familia",
+        "Teno",
+        "Vichuquén",
+        "Linares",
+        "Colbún",
+        "Longaví",
+        "Parral",
+        "Retiro",
+        "San Javier",
+        "Villa Alegre",
+        "Yerbas Buenas"
+      ]
+    },
+    {
+      "codigo_cut": "08",
+      "nombre": "Biobío",
+      "comunas": [
+        "Concepción",
+        "Coronel",
+        "Chiguayante",
+        "Florida",
+        "Hualqui",
+        "Lota",
+        "Penco",
+        "San Pedro de la Paz",
+        "Santa Juana",
+        "Talcahuano",
+        "Tomé",
+        "Hualpén",
+        "Lebu",
+        "Arauco",
+        "Cañete",
+        "Contulmo",
+        "Curanilahue",
+        "Los Alamos",
+        "Tirúa",
+        "Los Angeles",
+        "Antuco",
+        "Cabrero",
+        "Laja",
+        "Mulchén",
+        "Nacimiento",
+        "Negrete",
+        "Quilaco",
+        "Quilleco",
+        "San Rosendo",
+        "Santa Bárbara",
+        "Tucapel",
+        "Yumbel",
+        "Alto Biobío"
+      ]
+    },
+    {
+      "codigo_cut": "09",
+      "nombre": "La Araucanía",
+      "comunas": [
+        "Temuco",
+        "Carahue",
+        "Cunco",
+        "Curarrehue",
+        "Freire",
+        "Galvarino",
+        "Gorbea",
+        "Lautaro",
+        "Loncoche",
+        "Melipeuco",
+        "Nueva Imperial",
+        "Padre Las Casas",
+        "Perquenco",
+        "Pitrufquén",
+        "Pucón",
+        "Saavedra",
+        "Teodoro Schmidt",
+        "Toltén",
+        "Vilcún",
+        "Villarrica",
+        "Cholchol",
+        "Angol",
+        "Collipulli",
+        "Curacautín",
+        "Ercilla",
+        "Lonquimay",
+        "Los Sauces",
+        "Lumaco",
+        "Purén",
+        "Renaico",
+        "Traiguén",
+        "Victoria"
+      ]
+    },
+    {
+      "codigo_cut": "10",
+      "nombre": "Los Lagos",
+      "comunas": [
+        "Puerto Montt",
+        "Calbuco",
+        "Cochamó",
+        "Fresia",
+        "Frutillar",
+        "Los Muermos",
+        "Llanquihue",
+        "Maullín",
+        "Puerto Varas",
+        "Castro",
+        "Ancud",
+        "Chonchi",
+        "Curaco de Vélez",
+        "Dalcahue",
+        "Puqueldón",
+        "Queilén",
+        "Quellón",
+        "Quemchi",
+        "Quinchao",
+        "Osorno",
+        "Puerto Octay",
+        "Purranque",
+        "Puyehue",
+        "Río Negro",
+        "San Juan de la Costa",
+        "San Pablo",
+        "Chaitén",
+        "Futaleufú",
+        "Hualaihué",
+        "Palena"
+      ]
+    },
+    {
+      "codigo_cut": "11",
+      "nombre": "Aysén del General Carlos Ibáñez del Campo",
+      "comunas": [
+        "Coyhaique",
+        "Lago Verde",
+        "Aysén",
+        "Cisnes",
+        "Guaitecas",
+        "Cochrane",
+        "O'Higgins",
+        "Tortel",
+        "Chile Chico",
+        "Río Ibáñez"
+      ]
+    },
+    {
+      "codigo_cut": "12",
+      "nombre": "Magallanes y de la Antártica Chilena",
+      "comunas": [
+        "Punta Arenas",
+        "Laguna Blanca",
+        "Río Verde",
+        "San Gregorio",
+        "Cabo de Hornos",
+        "Antártica",
+        "Porvenir",
+        "Primavera",
+        "Timaukel",
+        "Natales",
+        "Torres del Paine"
+      ]
+    },
+    {
+      "codigo_cut": "13",
+      "nombre": "Metropolitana de Santiago",
+      "comunas": [
+        "Santiago",
+        "Cerrillos",
+        "Cerro Navia",
+        "Conchalí",
+        "El Bosque",
+        "Estación Central",
+        "Huechuraba",
+        "Independencia",
+        "La Cisterna",
+        "La Florida",
+        "La Granja",
+        "La Pintana",
+        "La Reina",
+        "Las Condes",
+        "Lo Barnechea",
+        "Lo Espejo",
+        "Lo Prado",
+        "Macul",
+        "Maipú",
+        "Ñuñoa",
+        "Pedro Aguirre Cerda",
+        "Peñalolén",
+        "Providencia",
+        "Pudahuel",
+        "Quilicura",
+        "Quinta Normal",
+        "Recoleta",
+        "Renca",
+        "San Joaquín",
+        "San Miguel",
+        "San Ramón",
+        "Vitacura",
+        "Puente Alto",
+        "Pirque",
+        "San José de Maipo",
+        "Colina",
+        "Lampa",
+        "Tiltil",
+        "San Bernardo",
+        "Buin",
+        "Calera de Tango",
+        "Paine",
+        "Melipilla",
+        "Alhué",
+        "Curacaví",
+        "María Pinto",
+        "San Pedro",
+        "Talagante",
+        "El Monte",
+        "Isla de Maipo",
+        "Padre Hurtado",
+        "Peñaflor"
+      ]
+    },
+    {
+      "codigo_cut": "14",
+      "nombre": "Los Ríos",
+      "comunas": [
+        "Valdivia",
+        "Corral",
+        "Lanco",
+        "Los Lagos",
+        "Máfil",
+        "Mariquina",
+        "Paillaco",
+        "Panguipulli",
+        "La Unión",
+        "Futrono",
+        "Lago Ranco",
+        "Río Bueno"
+      ]
+    },
+    {
+      "codigo_cut": "15",
+      "nombre": "Arica y Parinacota",
+      "comunas": [
+        "Arica",
+        "Camarones",
+        "Putre",
+        "General Lagos"
+      ]
+    },
+    {
+      "codigo_cut": "16",
+      "nombre": "Ñuble",
+      "comunas": [
+        "Chillán",
+        "Bulnes",
+        "Chillán Viejo",
+        "El Carmen",
+        "Pemuco",
+        "Pinto",
+        "Quillón",
+        "San Ignacio",
+        "Yungay",
+        "Quirihue",
+        "Cobquecura",
+        "Coelemu",
+        "Ninhue",
+        "Portezuelo",
+        "Ranquil",
+        "Treguaco",
+        "San Carlos",
+        "Coihueco",
+        "Ñiquén",
+        "San Fabián",
+        "San Nicolás"
+      ]
+    }
+  ],
+  "marcas": [
+    {
+      "nombre": "Chevrolet",
+      "modelos": [
+        "Spark",
+        "Sail",
+        "Onix",
+        "Prisma",
+        "Tracker",
+        "Captiva",
+        "Groove",
+        "Colorado",
+        "N400",
+        "Cruze"
+      ]
+    },
+    {
+      "nombre": "Toyota",
+      "modelos": [
+        "Yaris",
+        "Corolla",
+        "Corolla Cross",
+        "RAV4",
+        "Hilux",
+        "Rush",
+        "Raize",
+        "Fortuner",
+        "4Runner",
+        "Land Cruiser Prado"
+      ]
+    },
+    {
+      "nombre": "Suzuki",
+      "modelos": [
+        "Swift",
+        "Baleno",
+        "Celerio",
+        "Alto",
+        "Dzire",
+        "Vitara",
+        "Grand Vitara",
+        "Jimny",
+        "S-Presso",
+        "Ertiga"
+      ]
+    },
+    {
+      "nombre": "Hyundai",
+      "modelos": [
+        "Accent",
+        "Grand i10",
+        "i20",
+        "Elantra",
+        "Venue",
+        "Creta",
+        "Tucson",
+        "Santa Fe",
+        "H-1",
+        "Porter"
+      ]
+    },
+    {
+      "nombre": "Kia",
+      "modelos": [
+        "Morning",
+        "Rio",
+        "Soluto",
+        "Cerato",
+        "Sonet",
+        "Seltos",
+        "Sportage",
+        "Sorento",
+        "Frontier",
+        "Carnival"
+      ]
+    },
+    {
+      "nombre": "Nissan",
+      "modelos": [
+        "V16",
+        "March",
+        "Versa",
+        "Sentra",
+        "Kicks",
+        "Qashqai",
+        "X-Trail",
+        "NP300 Navara",
+        "Terrano",
+        "Pathfinder"
+      ]
+    },
+    {
+      "nombre": "Peugeot",
+      "modelos": [
+        "208",
+        "2008",
+        "301",
+        "308",
+        "3008",
+        "5008",
+        "Partner",
+        "Expert",
+        "Boxer",
+        "Landtrek"
+      ]
+    },
+    {
+      "nombre": "MG",
+      "modelos": [
+        "MG3",
+        "MG5",
+        "ZS",
+        "ZX",
+        "HS",
+        "RX5",
+        "GT",
+        "One"
+      ]
+    },
+    {
+      "nombre": "Chery",
+      "modelos": [
+        "Tiggo 2",
+        "Tiggo 3",
+        "Tiggo 4",
+        "Tiggo 7",
+        "Tiggo 8",
+        "Arrizo 5",
+        "IQ"
+      ]
+    },
+    {
+      "nombre": "Mitsubishi",
+      "modelos": [
+        "L200",
+        "Montero Sport",
+        "Outlander",
+        "ASX",
+        "Eclipse Cross",
+        "Xpander",
+        "Mirage",
+        "Lancer"
+      ]
+    },
+    {
+      "nombre": "Ford",
+      "modelos": [
+        "Ranger",
+        "Territory",
+        "Escape",
+        "Explorer",
+        "EcoSport",
+        "Fiesta",
+        "Focus",
+        "F-150",
+        "Transit",
+        "Maverick"
+      ]
+    },
+    {
+      "nombre": "Changan",
+      "modelos": [
+        "CS15",
+        "CS35 Plus",
+        "CS55 Plus",
+        "Alsvin",
+        "Hunter",
+        "MD201",
+        "Uni-T",
+        "CX70"
+      ]
+    },
+    {
+      "nombre": "Great Wall",
+      "modelos": [
+        "Poer",
+        "Wingle 5",
+        "Wingle 7",
+        "Voleex C30"
+      ]
+    },
+    {
+      "nombre": "Haval",
+      "modelos": [
+        "Jolion",
+        "H6",
+        "H2",
+        "Dargo"
+      ]
+    },
+    {
+      "nombre": "Volkswagen",
+      "modelos": [
+        "Gol",
+        "Polo",
+        "Virtus",
+        "T-Cross",
+        "Nivus",
+        "Taos",
+        "Tiguan",
+        "Amarok",
+        "Saveiro",
+        "Voyage"
+      ]
+    },
+    {
+      "nombre": "Mazda",
+      "modelos": [
+        "Mazda2",
+        "Mazda3",
+        "CX-3",
+        "CX-30",
+        "CX-5",
+        "CX-9",
+        "BT-50"
+      ]
+    },
+    {
+      "nombre": "Renault",
+      "modelos": [
+        "Kwid",
+        "Clio",
+        "Symbol",
+        "Logan",
+        "Sandero",
+        "Stepway",
+        "Duster",
+        "Koleos",
+        "Oroch",
+        "Kangoo"
+      ]
+    },
+    {
+      "nombre": "Subaru",
+      "modelos": [
+        "Impreza",
+        "XV",
+        "Crosstrek",
+        "Forester",
+        "Outback",
+        "Legacy",
+        "Evoltis"
+      ]
+    },
+    {
+      "nombre": "Citroën",
+      "modelos": [
+        "C3",
+        "C3 Aircross",
+        "C4",
+        "C4 Cactus",
+        "C5 Aircross",
+        "Berlingo",
+        "Jumpy"
+      ]
+    },
+    {
+      "nombre": "JAC",
+      "modelos": [
+        "JS2",
+        "JS3",
+        "JS4",
+        "S2",
+        "T6",
+        "T8",
+        "Sunray"
+      ]
+    },
+    {
+      "nombre": "Maxus",
+      "modelos": [
+        "T60",
+        "T90",
+        "G10",
+        "Deliver 9",
+        "V80"
+      ]
+    },
+    {
+      "nombre": "BYD",
+      "modelos": [
+        "Dolphin Mini",
+        "Dolphin",
+        "Yuan Plus",
+        "Song Plus",
+        "Seal",
+        "Shark",
+        "F3"
+      ]
+    },
+    {
+      "nombre": "Geely",
+      "modelos": [
+        "Coolray",
+        "Azkarra",
+        "Okavango",
+        "Emgrand",
+        "GX3 Pro"
+      ]
+    },
+    {
+      "nombre": "Omoda",
+      "modelos": [
+        "C5",
+        "E5"
+      ]
+    },
+    {
+      "nombre": "Jetour",
+      "modelos": [
+        "X70",
+        "Dashing",
+        "Traveller"
+      ]
+    },
+    {
+      "nombre": "Honda",
+      "modelos": [
+        "Fit",
+        "City",
+        "Civic",
+        "HR-V",
+        "WR-V",
+        "CR-V",
+        "Pilot",
+        "Ridgeline"
+      ]
+    },
+    {
+      "nombre": "Jeep",
+      "modelos": [
+        "Renegade",
+        "Compass",
+        "Cherokee",
+        "Grand Cherokee",
+        "Wrangler",
+        "Gladiator"
+      ]
+    },
+    {
+      "nombre": "Fiat",
+      "modelos": [
+        "Uno",
+        "Mobi",
+        "Argo",
+        "Cronos",
+        "Pulse",
+        "Fiorino",
+        "Strada",
+        "Toro",
+        "Ducato"
+      ]
+    },
+    {
+      "nombre": "RAM",
+      "modelos": [
+        "700",
+        "1000",
+        "1500",
+        "2500"
+      ]
+    },
+    {
+      "nombre": "DFSK",
+      "modelos": [
+        "Glory 560",
+        "Glory 580",
+        "C31",
+        "C35",
+        "K01"
+      ]
+    }
+  ],
+  "taller": {
+    "nombre": "TCcars",
+    "rut": "76111222-8",
+    "direccion": "Av. Ejemplo 1234",
+    "telefono": "+56900000001",
+    "correo": "contacto@tccars.example",
+    "comuna": "La Florida",
+    "region": "Metropolitana de Santiago"
+  },
+  "tipo_diagnostico": [
+    {
+      "nombre": "Diagnóstico general",
+      "precio": 15000
+    }
+  ],
+  "usuarios_taller": [
+    {
+      "nombre": "Diego Tapia",
+      "correo": "diego@tccars.example",
+      "telefono": "+56900000002",
+      "rol": "TALLER",
+      "estado": "ACTIVO",
+      "contrasena": "SEED_PASSWORD"
+    },
+    {
+      "nombre": "Ignacio",
+      "correo": "ignacio@tccars.example",
+      "telefono": null,
+      "rol": "TALLER",
+      "estado": "ACTIVO",
+      "contrasena": "SEED_PASSWORD"
+    }
+  ],
+  "clientes_demo": [
+    {
+      "nombre": "Camila Soto",
+      "correo": "camila.soto@cliente.example",
+      "telefono": "+56900000003",
+      "rol": "CLIENTE",
+      "estado": "ACTIVO",
+      "contrasena": "SEED_PASSWORD",
+      "vehiculos": [
+        {
+          "patente": "KXTR21",
+          "marca": "Toyota",
+          "modelo": "Yaris",
+          "anio": 2018,
+          "color": "Gris"
+        }
+      ]
+    },
+    {
+      "nombre": "Pedro Rojas",
+      "correo": "pedro.rojas@cliente.example",
+      "telefono": "+56900000004",
+      "rol": "CLIENTE",
+      "estado": "INVITADO",
+      "contrasena": null,
+      "vehiculos": [
+        {
+          "patente": "BB1234",
+          "marca": "Chevrolet",
+          "modelo": "Sail",
+          "anio": 2012,
+          "color": "Blanco"
+        }
+      ]
+    }
+  ]
+}

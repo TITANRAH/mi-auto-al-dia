@@ -35,7 +35,7 @@ Cada taller ve solo su información y cada cliente solo la suya. Taller piloto: 
 
 ## Requisitos
 
-- Node.js 20.19 o superior (probado con 20.20.0)
+- Node.js 22.18 o superior (probado con 22.24.0); lo exige Prisma 7 y está declarado en `backend/package.json` (`engines`)
 - npm 10 o superior (probado con 11.6.2)
 
 ## Cómo se inicializó el proyecto
@@ -111,8 +111,55 @@ cp .env.example .env
 | `PORT` | No | Puerto HTTP del servidor (por defecto 3000) |
 | `NODE_ENV` | Sí | `development`, `test` o `production` |
 | `FRONTEND_URL` | Sí | Dirección del frontend autorizada para llamar a la API (en local, `http://localhost:5173`) |
+| `DATABASE_URL` | Sí | Dirección de Neon **con** `-pooler`: la usa el backend para sus consultas |
+| `DIRECT_URL` | Para migrar | La misma dirección **sin** `-pooler`: la usa Prisma para crear y modificar tablas |
+| `SEED_PASSWORD` | Para el seed | Contraseña de los usuarios de demostración que crea el seed |
 
 Las pruebas e2e no usan `.env`: sus valores están fijos en `backend/vitest.config.e2e.ts`.
+
+### Base de datos con Prisma (backend)
+
+Comandos ejecutados dentro de `backend/`. Las versiones de Prisma se fijan exactas (`--save-exact`) para que todas las piezas usen la misma versión.
+
+```bash
+# 1. Paquetes que usa la aplicación
+#    @prisma/client y @prisma/adapter-pg: cliente de Prisma y su conexión a PostgreSQL
+#    pg: driver de PostgreSQL · dotenv: lee el .env · bcryptjs: cifra contraseñas
+npm install --save-exact @prisma/client@7.10.1 @prisma/adapter-pg@7.10.1 pg dotenv bcryptjs
+```
+
+```bash
+# 2. Herramientas de desarrollo
+#    prisma: la CLI (migraciones, generate, seed) · tsx: ejecuta el seed en TypeScript
+#    @types/pg: tipos de TypeScript del driver
+npm install --save-exact -D prisma@7.10.1 tsx @types/pg
+```
+
+Versiones instaladas: Prisma 7.10.1, pg 8.23.1, dotenv 18.0.10, bcryptjs 3.0.3, tsx 4.23.16.
+
+No se usó `npx prisma init`, porque además de la configuración crea archivos que el proyecto no necesita. Estos archivos se crearon a mano:
+
+| Archivo | Para qué |
+| --- | --- |
+| `prisma7.config.ts` | Configuración de Prisma 7: carga el `.env`, indica el esquema, la carpeta de migraciones, el comando del seed y que la CLI se conecta por `DIRECT_URL` |
+| `prisma/schema.prisma` | Esquema de la base de datos; el cliente se genera en `src/generated/prisma` |
+| `prisma/seed-datos.json` | Datos iniciales: estados, regiones y comunas de Chile, marcas y modelos, taller TCcars y usuarios de demostración (sin contraseñas) |
+
+Otros cambios:
+
+- `package.json`: script `"postinstall": "prisma generate"`, para que `npm install` genere el cliente de Prisma, y `"engines": { "node": ">=22.18" }`.
+- `.gitignore`: se ignora `backend/src/generated/`, porque es código generado.
+- `.oxlintrc.json`: `ignorePatterns` excluye `src/generated/**` del linter.
+
+Comprobar que la configuración es válida:
+
+```bash
+# 3. Revisa el esquema y la configuración
+npx prisma validate
+
+# 4. Genera el cliente tipado en src/generated/prisma
+npx prisma generate
+```
 
 ### Tailwind CSS y shadcn/ui (frontend)
 
