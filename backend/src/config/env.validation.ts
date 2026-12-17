@@ -5,6 +5,7 @@ import {
   IsEnum,
   IsInt,
   IsUrl,
+  Matches,
   Max,
   Min,
   validateSync,
@@ -35,6 +36,13 @@ export class EnvironmentVariables {
     { message: 'FRONTEND_URL debe ser una URL válida' },
   )
   FRONTEND_URL!: string;
+
+  @IsDefined({ message: 'DATABASE_URL es obligatoria' })
+  @Matches(/^postgres(ql)?:\/\/\S+$/, {
+    message:
+      'DATABASE_URL debe ser una dirección de PostgreSQL (postgres:// o postgresql://)',
+  })
+  DATABASE_URL!: string;
 }
 
 export function validateEnv(

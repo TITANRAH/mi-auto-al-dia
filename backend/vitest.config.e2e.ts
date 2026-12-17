@@ -9,6 +9,7 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
       FRONTEND_URL: 'http://localhost:5173',
+      DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
     },
   },
 });

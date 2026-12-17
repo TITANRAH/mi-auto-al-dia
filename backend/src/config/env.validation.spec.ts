@@ -4,6 +4,7 @@ const validConfig = {
   PORT: '3000',
   NODE_ENV: 'development',
   FRONTEND_URL: 'http://localhost:5173',
+  DATABASE_URL: 'postgresql://usuario:clave@localhost:5432/miauto',
 };
 
 describe('validateEnv', () => {
@@ -51,5 +52,27 @@ describe('validateEnv', () => {
 
   it('RF-08: el mensaje de error está en español', () => {
     expect(() => validateEnv({})).toThrow(/^Configuración inválida:/);
+  });
+
+  describe('DATABASE_URL (spec 002)', () => {
+    it('RF-08: falla si falta DATABASE_URL y nombra la variable', () => {
+      const { DATABASE_URL: _omitida, ...config } = validConfig;
+      expect(() => validateEnv(config)).toThrow(/DATABASE_URL es obligatoria/);
+    });
+
+    it('RF-08: rechaza una DATABASE_URL que no es de PostgreSQL', () => {
+      expect(() =>
+        validateEnv({ ...validConfig, DATABASE_URL: 'http://localhost:5432' }),
+      ).toThrow(/DATABASE_URL debe ser una dirección de PostgreSQL/);
+    });
+
+    it.each([
+      'postgresql://usuario:clave@ep-ejemplo-pooler.sa-east-1.aws.neon.tech/neondb?sslmode=require',
+      'postgres://usuario:clave@localhost:5432/miauto',
+    ])('RF-08: acepta la DATABASE_URL %s', (url) => {
+      expect(
+        validateEnv({ ...validConfig, DATABASE_URL: url }).DATABASE_URL,
+      ).toBe(url);
+    });
   });
 });
