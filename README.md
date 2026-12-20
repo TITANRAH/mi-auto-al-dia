@@ -225,6 +225,33 @@ npx prisma studio
 
 El seed se puede repetir: lo que ya existe no se duplica ni se modifica.
 
+#### Bases de desarrollo y producción
+
+Se usan dos proyectos separados de Neon (plan gratuito, región São Paulo), cada uno con sus propias horas de cómputo:
+
+| Base | Archivo con sus URL (ignorado por Git) | Se usa para |
+| --- | --- | --- |
+| Desarrollo | `backend/.env` | Trabajo diario y `npm run test:db` |
+| Producción | `backend/.env.production` | El backend publicado; migraciones y seed se aplican a mano |
+
+```bash
+# 12. Guardar las URL actuales como producción (antes de cambiar .env)
+cp .env .env.production
+
+# 13. Con las URL del proyecto nuevo en .env: crear la base de desarrollo desde cero
+npx prisma migrate status   # "not yet been applied": la base está vacía
+npx prisma migrate deploy   # crea las 17 tablas y sus 20 reglas
+npx prisma db seed          # carga los datos iniciales
+npm run test:db             # las pruebas contra la base deben pasar
+
+# 14. Revisar producción sin tocar .env (DOTENV_PATH indica a dotenv qué archivo leer)
+DOTENV_PATH=.env.production npx prisma migrate status
+DOTENV_PATH=.env.production npx prisma migrate deploy   # solo si hay migraciones pendientes
+DOTENV_PATH=.env.production npx prisma db seed          # solo si faltan los datos iniciales
+```
+
+`npm run test:db` usa siempre `backend/.env`: nunca se ejecuta contra producción.
+
 
 ### Tailwind CSS y shadcn/ui (frontend)
 
@@ -267,6 +294,32 @@ npx shadcn@latest add button
 ```
 
 El componente se copia en `src/components/ui/` y se importa con `import { Button } from "@/components/ui/button"`.
+
+### Rutas, pruebas y formato (frontend)
+
+Comandos ejecutados dentro de `frontend/`:
+
+```bash
+# 1. Rutas de la aplicación (versión instalada: react-router 8.5.5)
+npm install react-router
+
+# 2. Pruebas y formato (versiones instaladas: vitest 5.1.2, jsdom 31.3.0,
+#    @testing-library/react 16.3.3, @testing-library/jest-dom 8.0.0,
+#    @testing-library/user-event 14.6.15, @vitest/coverage-v8 5.1.2, prettier 3.10.3)
+npm install -D vitest jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event @vitest/coverage-v8 prettier
+```
+
+| Archivo | Cambio |
+| --- | --- |
+| `vite.config.ts` | `defineConfig` se importa de `vitest/config` y se agrega el bloque `test`: entorno `jsdom` (navegador simulado), `globals`, `setupFiles` y los archivos de prueba `src/**/*.test.{ts,tsx}` |
+| `src/test/setup.ts` | Carga las comprobaciones de jest-dom (`toBeInTheDocument`, etc.) antes de cada prueba |
+| `tsconfig.app.json` | Agrega `vitest/globals` a `types` |
+| `.prettierrc` | Misma configuración que el backend (comillas simples y coma final) |
+| `package.json` | Scripts `test`, `test:watch`, `test:cov` y `format` |
+| `index.html` | `lang="es"` y título "MiAuto al Día" |
+| `src/main.tsx` y `src/App.tsx` | Sin el contenido de ejemplo de la plantilla de Vite |
+
+Se eliminaron los archivos de ejemplo de la plantilla: `src/App.css`, `src/assets/` y `public/icons.svg`.
 
 ## Cómo ejecutarlo en local
 
@@ -321,11 +374,57 @@ Dentro de `backend/`:
 | `npm run lint` | Revisión de estilo y errores con oxlint |
 | `npm run build` | Compila el proyecto |
 
+### Levantar el frontend conectado al backend
+
+Dentro de `frontend/`, la primera vez:
+
+```bash
+cp .env.example .env
+```
+
+En `frontend/.env`, escribir la dirección del backend local (sin barra final):
+
+```
+VITE_API_URL=http://localhost:3000
+```
+
+Con el backend levantado (`npm run start:dev` en `backend/`), iniciar el frontend:
+
+```bash
+npm run dev
+```
+
+Abrir `http://localhost:5173`. Sin sesión, la raíz lleva a `/iniciar-sesion`, y el pie muestra "Servidor: conectado". El backend solo acepta peticiones desde `FRONTEND_URL` (`http://localhost:5173` en desarrollo).
+
+| Dirección | Qué se ve |
+| --- | --- |
+| `/` | Redirige según la sesión: al inicio de sesión o al panel del perfil |
+| `/iniciar-sesion` | Inicio de sesión (disponible en la etapa de cuentas) |
+| `/taller` | Panel del taller (solo perfil TALLER) |
+| `/cliente` | Mis vehículos (solo perfil CLIENTE) |
+| cualquier otra | Página no encontrada |
+
+`frontend/vercel.json` hace que Vercel entregue `index.html` en cualquier dirección, para que recargar en `/taller` no dé 404.
+
+### Pruebas y calidad del frontend
+
+Dentro de `frontend/`:
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm test` | Pruebas de componentes con Vitest y Testing Library |
+| `npm run test:watch` | Las mismas pruebas, repitiéndose al guardar |
+| `npm run test:cov` | Pruebas con informe de cobertura |
+| `npm run lint` | Revisión con oxlint |
+| `npm run format` | Formatea el código con Prettier |
+| `npm run build` | Revisa tipos y compila en `dist/` |
+| `npm run preview` | Sirve lo compilado para probarlo antes de publicar |
+
 ## Estado
 
 - [x] Inicialización de backend y frontend (ambos levantan en local)
 - [x] Tailwind CSS y shadcn/ui configurados en el frontend
 - [x] Base del backend: configuración validada, prefijo `/api`, CORS, validación de datos, manejo de errores, registro y `/api/health`
-- [ ] Base de datos (Prisma + Neon): esquema, migraciones y datos iniciales
+- [x] Base de datos (Prisma + Neon): esquema, migraciones y datos iniciales; bases de desarrollo y producción separadas
 - [ ] Cuentas, órdenes de trabajo, presupuestos y notificaciones
 - [ ] Pruebas y despliegue en Vercel
