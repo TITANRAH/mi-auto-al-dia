@@ -150,6 +150,14 @@ Otros cambios:
 - `package.json`: script `"postinstall": "prisma generate"`, para que `npm install` genere el cliente de Prisma, y `"engines": { "node": ">=22.18" }`.
 - `.gitignore`: se ignora `backend/src/generated/`, porque es código generado.
 - `.oxlintrc.json`: `ignorePatterns` excluye `src/generated/**` del linter.
+| `prisma/seed/seed-password.ts` | Lee `SEED_PASSWORD` del entorno; el seed se detiene si falta o está vacía |
+| `prisma/seed/seed-data.ts` | Tipos TypeScript del archivo `seed-datos.json` |
+| `prisma/seed.ts` | Punto de entrada del seed: lee la contraseña, calcula el hash y llama a `runSeed` |
+| `prisma/seed/run-seed.ts` | Carga los datos iniciales en una sola transacción; si un registro ya existe no lo modifica, así se puede repetir |
+| `src/prisma/prisma.service.ts` y `prisma.module.ts` | Conexión del backend a la base: `PrismaService` (cliente de Prisma con el adaptador `PrismaPg` y `DATABASE_URL`) en un módulo global que cualquier módulo puede usar. La conexión se abre con la primera consulta |
+
+
+
 
 Comprobar que la configuración es válida:
 
@@ -160,6 +168,63 @@ npx prisma validate
 # 4. Genera el cliente tipado en src/generated/prisma
 npx prisma generate
 ```
+
+#### Esquema de las 17 tablas y migración inicial
+
+El esquema (`prisma/schema.prisma`) tiene los 17 modelos y 8 enums del diccionario de datos: los modelos se escriben en inglés y se guardan en la base con los nombres en español (`@@map` y `@map`).
+
+```bash
+# 5. Ordena y revisa el esquema
+npx prisma format
+npx prisma validate
+
+# 6. Escribe el SQL de la migración inicial SIN aplicarlo en la base
+npx prisma migrate dev --create-only --name init
+```
+
+Resultado: `prisma/migrations/20261217194057_init/migration.sql` (17 tablas, 8 tipos enumerados, 13 claves únicas, 17 índices y 22 claves foráneas) y `prisma/migrations/migration_lock.toml`. Se genera sin aplicar porque las restricciones CHECK, que Prisma no puede expresar, se agregan a mano al final de ese archivo antes de crear las tablas.
+
+#### Reglas de validez y creación de las tablas
+
+Al final de `migration.sql` se agregaron a mano las 20 restricciones CHECK del diccionario de datos (`ALTER TABLE … ADD CONSTRAINT ck_… CHECK (…)`). Después se aplicó la migración:
+
+```bash
+# 7. Aplica la migración en la base: crea las 17 tablas con sus 20 reglas
+npx prisma migrate dev
+
+# 8. Regenera el cliente (Prisma 7 no lo hace solo después de migrar)
+npx prisma generate
+
+# 9. Comprueba que no quedan migraciones pendientes
+npx prisma migrate status
+```
+
+Quien clone el repositorio y use una base nueva solo necesita `npx prisma migrate dev` (en desarrollo) o `npx prisma migrate deploy` (en producción): las migraciones guardadas recrean la base completa.
+
+#### Pruebas contra la base de datos
+
+```bash
+# Ejecuta las pruebas *.db-spec.ts contra la base de desarrollo (necesita DATABASE_URL en .env)
+npm run test:db
+```
+
+Cada prueba que escribe datos lo hace dentro de una transacción que se deshace al terminar, así la base de desarrollo no queda con datos de prueba.
+
+#### Datos iniciales (seed)
+
+Requiere `SEED_PASSWORD` en `backend/.env` (contraseña de los usuarios de demostración; nunca se escribe en el repositorio).
+
+```bash
+# 10. Carga los datos iniciales: 7 estados, 16 regiones, 346 comunas, 30 marcas, 221 modelos,
+#     el taller TCcars, su diagnóstico y los usuarios de demostración (ejecuta tsx prisma/seed.ts)
+npx prisma db seed
+
+# 11. (Opcional) Ver las tablas con sus datos en el navegador: http://localhost:5555
+npx prisma studio
+```
+
+El seed se puede repetir: lo que ya existe no se duplica ni se modifica.
+
 
 ### Tailwind CSS y shadcn/ui (frontend)
 
