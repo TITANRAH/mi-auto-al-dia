@@ -20,4 +20,4 @@ async function bootstrap(): Promise<void> {
   new Logger('Bootstrap').log(startupMessage(port, environment));
 }
 
-await bootstrap();
+void bootstrap();
