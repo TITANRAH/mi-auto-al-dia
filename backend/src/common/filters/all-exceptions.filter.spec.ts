@@ -8,6 +8,7 @@ import {
   AllExceptionsFilter,
   type ErrorResponse,
 } from './all-exceptions.filter.js';
+import { Prisma } from '../../generated/prisma/client.js';
 
 function createHost(
   url = '/api/ordenes/99',
@@ -29,6 +30,18 @@ function createHost(
     status,
     body: (): ErrorResponse => json.mock.calls[0][0] as ErrorResponse,
   };
+}
+
+function prismaError(code: string) {
+  return new Prisma.PrismaClientKnownRequestError('Mensaje interno de Prisma', {
+    code,
+    clientVersion: '7.10.1',
+    meta: {
+      modelName: 'Commune',
+      driverAdapterError:
+        'violates foreign key constraint "comuna_id_region_fkey"',
+    },
+  });
 }
 
 function allLogged(spy: { mock: { calls: unknown[][] } }): string {
@@ -219,5 +232,52 @@ describe('AllExceptionsFilter', () => {
     filter.catch(new NotFoundException('Cliente no encontrado'), host);
 
     expect(body().path).toBe('/api/clientes');
+  });
+  describe('errores de la base de datos (spec 002, RF-10)', () => {
+    it.each([
+      ['P2002', 409, 'Conflict', 'Ya existe un registro con esos datos'],
+      ['P2025', 404, 'Not Found', 'El registro solicitado no existe'],
+      [
+        'P2003',
+        409,
+        'Conflict',
+        'La operación no es válida porque hace referencia a datos relacionados',
+      ],
+    ])(
+      'RF-10: %s responde %i con un mensaje en español',
+      (code, statusCode, errorName, message) => {
+        const { host, status, body } = createHost('/api/clientes');
+        filter.catch(prismaError(code), host);
+
+        expect(status).toHaveBeenCalledWith(statusCode);
+        expect(body()).toMatchObject({
+          statusCode,
+          message,
+          error: errorName,
+          path: '/api/clientes',
+        });
+      },
+    );
+
+    it('RF-10: no expone meta de Prisma y registra con warn', () => {
+      const { host, body } = createHost('/api/clientes');
+      filter.catch(prismaError('P2002'), host);
+
+      const text = JSON.stringify(body()) + allLogged(warn);
+      expect(text).not.toContain('Commune');
+      expect(text).not.toContain('comuna_id_region_fkey');
+      expect(text).not.toContain('Mensaje interno de Prisma');
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(error).not.toHaveBeenCalled();
+    });
+
+    it('RF-10: otro error de Prisma (p. ej. una regla CHECK, P2039) sigue siendo 500 genérico', () => {
+      const { host, status, body } = createHost('/api/vehiculos/7');
+      filter.catch(prismaError('P2039'), host);
+
+      expect(status).toHaveBeenCalledWith(500);
+      expect(body().message).toBe('Error interno del servidor');
+      expect(error).toHaveBeenCalledTimes(1);
+    });
   });
 });
