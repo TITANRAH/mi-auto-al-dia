@@ -6,3 +6,314 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum UserRole {
+  TALLER
+  CLIENTE
+
+  @@map("rol_usuario")
+}
+
+enum UserStatus {
+  INVITADO
+  ACTIVO
+  INACTIVO
+
+  @@map("estado_usuario")
+}
+
+enum TokenType {
+  INVITACION
+  RECUPERACION
+
+  @@map("tipo_token")
+}
+
+enum SubscriptionStatus {
+  ACTIVA
+  SUSPENDIDA
+  TERMINADA
+
+  @@map("estado_suscripcion")
+}
+
+enum QuoteType {
+  PRINCIPAL
+  ADICIONAL
+
+  @@map("tipo_presupuesto")
+}
+
+enum QuoteStatus {
+  BORRADOR
+  ENVIADO
+  RESPONDIDO
+  ANULADO
+
+  @@map("estado_presupuesto")
+}
+
+enum ItemType {
+  REPUESTO
+  MANO_OBRA
+
+  @@map("tipo_item")
+}
+
+enum ItemDecision {
+  PENDIENTE
+  APROBADO
+  RECHAZADO
+
+  @@map("decision_item")
+}
+
+model Region {
+  id       Int       @id @default(autoincrement()) @map("id_region") @db.SmallInt
+  name     String    @unique @map("nombre") @db.VarChar(60)
+  communes Commune[]
+
+  @@map("region")
+}
+
+model Commune {
+  id        Int        @id @default(autoincrement()) @map("id_comuna")
+  regionId  Int        @map("id_region") @db.SmallInt
+  name      String     @map("nombre") @db.VarChar(60)
+  region    Region     @relation(fields: [regionId], references: [id], onDelete: Restrict)
+  workshops Workshop[]
+
+  @@unique([regionId, name])
+  @@map("comuna")
+}
+
+model Workshop {
+  id              Int              @id @default(autoincrement()) @map("id_taller")
+  communeId       Int              @map("id_comuna")
+  name            String           @map("nombre") @db.VarChar(100)
+  rut             String           @unique @db.VarChar(12)
+  address         String           @map("direccion") @db.VarChar(150)
+  phone           String           @map("telefono") @db.VarChar(15)
+  email           String           @map("correo") @db.VarChar(120)
+  active          Boolean          @default(true) @map("activo")
+  createdAt       DateTime         @default(now()) @map("fecha_creacion") @db.Timestamptz
+  commune         Commune          @relation(fields: [communeId], references: [id], onDelete: Restrict)
+  subscriptions   Subscription[]
+  users           User[]
+  clients         WorkshopClient[]
+  diagnosticTypes DiagnosticType[]
+  workOrders      WorkOrder[]
+
+  @@index([communeId])
+  @@map("taller")
+}
+
+model Subscription {
+  id           Int                @id @default(autoincrement()) @map("id_suscripcion")
+  workshopId   Int                @map("id_taller")
+  plan         String             @db.VarChar(30)
+  monthlyValue Int                @map("valor_mensual")
+  startDate    DateTime           @map("fecha_inicio") @db.Date
+  endDate      DateTime?          @map("fecha_termino") @db.Date
+  status       SubscriptionStatus @default(ACTIVA) @map("estado")
+  workshop     Workshop           @relation(fields: [workshopId], references: [id], onDelete: Restrict)
+
+  @@index([workshopId])
+  @@map("suscripcion")
+}
+
+model User {
+  id            Int              @id @default(autoincrement()) @map("id_usuario")
+  workshopId    Int?             @map("id_taller")
+  email         String           @unique @map("correo") @db.VarChar(120)
+  passwordHash  String?          @map("hash_contrasena") @db.VarChar(100)
+  name          String           @map("nombre") @db.VarChar(100)
+  phone         String?          @map("telefono") @db.VarChar(15)
+  role          UserRole         @map("rol")
+  status        UserStatus       @default(INVITADO) @map("estado")
+  createdAt     DateTime         @default(now()) @map("fecha_creacion") @db.Timestamptz
+  workshop      Workshop?        @relation(fields: [workshopId], references: [id], onDelete: Restrict)
+  workshopLinks WorkshopClient[]
+  accessTokens  AccessToken[]
+  vehicles      Vehicle[]
+  statusChanges StatusHistory[]
+
+  @@index([workshopId])
+  @@map("usuario")
+}
+
+model WorkshopClient {
+  workshopId   Int      @map("id_taller")
+  clientId     Int      @map("id_cliente")
+  registeredAt DateTime @default(now()) @map("fecha_registro") @db.Timestamptz
+  workshop     Workshop @relation(fields: [workshopId], references: [id], onDelete: Restrict)
+  client       User     @relation(fields: [clientId], references: [id], onDelete: Restrict)
+
+  @@id([workshopId, clientId])
+  @@index([clientId])
+  @@map("taller_cliente")
+}
+
+model AccessToken {
+  id        Int       @id @default(autoincrement()) @map("id_token")
+  userId    Int       @map("id_usuario")
+  type      TokenType @map("tipo")
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime  @map("expira_en") @db.Timestamptz
+  usedAt    DateTime? @map("usado_en") @db.Timestamptz
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("token_acceso")
+}
+
+model DiagnosticType {
+  id         Int         @id @default(autoincrement()) @map("id_tipo_diagnostico")
+  workshopId Int         @map("id_taller")
+  name       String      @map("nombre") @db.VarChar(80)
+  price      Int         @map("precio")
+  active     Boolean     @default(true) @map("activo")
+  workshop   Workshop    @relation(fields: [workshopId], references: [id], onDelete: Restrict)
+  workOrders WorkOrder[]
+
+  @@unique([workshopId, name])
+  @@map("tipo_diagnostico")
+}
+
+model Brand {
+  id     Int        @id @default(autoincrement()) @map("id_marca")
+  name   String     @unique @map("nombre") @db.VarChar(40)
+  models CarModel[]
+
+  @@map("marca")
+}
+
+model CarModel {
+  id       Int       @id @default(autoincrement()) @map("id_modelo")
+  brandId  Int       @map("id_marca")
+  name     String    @map("nombre") @db.VarChar(60)
+  brand    Brand     @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  vehicles Vehicle[]
+
+  @@unique([brandId, name])
+  @@map("modelo")
+}
+
+model Vehicle {
+  id         Int         @id @default(autoincrement()) @map("id_vehiculo")
+  clientId   Int         @map("id_cliente")
+  carModelId Int         @map("id_modelo")
+  plate      String      @unique @map("patente") @db.VarChar(8)
+  year       Int         @map("anio") @db.SmallInt
+  color      String?     @db.VarChar(30)
+  client     User        @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  carModel   CarModel    @relation(fields: [carModelId], references: [id], onDelete: Restrict)
+  workOrders WorkOrder[]
+
+  @@index([clientId])
+  @@index([carModelId])
+  @@map("vehiculo")
+}
+
+model OrderStatus {
+  id         Int             @id @map("id_estado") @db.SmallInt
+  name       String          @unique @map("nombre") @db.VarChar(30)
+  position   Int             @unique @map("posicion") @db.SmallInt
+  workOrders WorkOrder[]
+  history    StatusHistory[]
+
+  @@map("estado_orden")
+}
+
+model WorkOrder {
+  id               Int             @id @default(autoincrement()) @map("id_orden")
+  workshopId       Int             @map("id_taller")
+  vehicleId        Int             @map("id_vehiculo")
+  diagnosticTypeId Int             @map("id_tipo_diagnostico")
+  currentStatusId  Int             @map("id_estado_actual") @db.SmallInt
+  mileage          Int             @map("kilometraje")
+  reportedProblem  String          @map("problema_informado") @db.Text
+  receptionNotes   String?         @map("observaciones_recepcion") @db.Text
+  diagnosticValue  Int             @map("valor_diagnostico")
+  receivedAt       DateTime        @default(now()) @map("fecha_ingreso") @db.Timestamptz
+  deliveredAt      DateTime?       @map("fecha_entrega") @db.Timestamptz
+  workshop         Workshop        @relation(fields: [workshopId], references: [id], onDelete: Restrict)
+  vehicle          Vehicle         @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  diagnosticType   DiagnosticType  @relation(fields: [diagnosticTypeId], references: [id], onDelete: Restrict)
+  currentStatus    OrderStatus     @relation(fields: [currentStatusId], references: [id], onDelete: Restrict)
+  history          StatusHistory[]
+  photos           Photo[]
+  quotes           Quote[]
+
+  @@index([workshopId, currentStatusId])
+  @@index([vehicleId])
+  @@index([diagnosticTypeId])
+  @@index([currentStatusId])
+  @@map("orden_trabajo")
+}
+
+model StatusHistory {
+  id          Int         @id @default(autoincrement()) @map("id_historial")
+  workOrderId Int         @map("id_orden")
+  statusId    Int         @map("id_estado") @db.SmallInt
+  userId      Int         @map("id_usuario")
+  changedAt   DateTime    @default(now()) @map("fecha_hora") @db.Timestamptz
+  comment     String?     @map("comentario") @db.VarChar(500)
+  workOrder   WorkOrder   @relation(fields: [workOrderId], references: [id], onDelete: Restrict)
+  status      OrderStatus @relation(fields: [statusId], references: [id], onDelete: Restrict)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  photos      Photo[]
+
+  @@index([workOrderId, changedAt])
+  @@index([statusId])
+  @@index([userId])
+  @@map("historial_estado")
+}
+
+model Photo {
+  id              Int            @id @default(autoincrement()) @map("id_foto")
+  workOrderId     Int            @map("id_orden")
+  statusHistoryId Int?           @map("id_historial")
+  url             String         @db.VarChar(500)
+  fileKey         String         @unique @map("clave_archivo") @db.VarChar(100)
+  description     String?        @map("descripcion") @db.VarChar(200)
+  uploadedAt      DateTime       @default(now()) @map("fecha_subida") @db.Timestamptz
+  workOrder       WorkOrder      @relation(fields: [workOrderId], references: [id], onDelete: Restrict)
+  statusHistory   StatusHistory? @relation(fields: [statusHistoryId], references: [id], onDelete: SetNull)
+
+  @@index([workOrderId])
+  @@index([statusHistoryId])
+  @@map("fotografia")
+}
+
+model Quote {
+  id             Int         @id @default(autoincrement()) @map("id_presupuesto")
+  workOrderId    Int         @map("id_orden")
+  number         Int         @map("numero") @db.SmallInt
+  type           QuoteType   @map("tipo")
+  status         QuoteStatus @default(BORRADOR) @map("estado")
+  createdAt      DateTime    @default(now()) @map("fecha_creacion") @db.Timestamptz
+  sentAt         DateTime?   @map("fecha_envio") @db.Timestamptz
+  lastReminderAt DateTime?   @map("fecha_ultimo_aviso") @db.Timestamptz
+  cancelledAt    DateTime?   @map("fecha_anulacion") @db.Timestamptz
+  workOrder      WorkOrder   @relation(fields: [workOrderId], references: [id], onDelete: Restrict)
+  items          QuoteItem[]
+
+  @@unique([workOrderId, number])
+  @@map("presupuesto")
+}
+
+model QuoteItem {
+  id              Int          @id @default(autoincrement()) @map("id_item")
+  quoteId         Int          @map("id_presupuesto")
+  description     String       @map("descripcion") @db.VarChar(200)
+  itemType        ItemType     @map("tipo_item")
+  value           Int          @map("valor")
+  decision        ItemDecision @default(PENDIENTE)
+  decidedAt       DateTime?    @map("fecha_decision") @db.Timestamptz
+  rejectionReason String?      @map("motivo_rechazo") @db.VarChar(300)
+  quote           Quote        @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+
+  @@index([quoteId])
+  @@map("item_presupuesto")
+}

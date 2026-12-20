@@ -9,6 +9,7 @@ import {
 import { STATUS_CODES } from 'node:http';
 import type { Response } from 'express';
 import type { RequestWithContext } from '../types/request-context.js';
+import { Prisma } from '../../generated/prisma/client.js';
 
 export interface ErrorResponse {
   statusCode: number;
@@ -28,6 +29,22 @@ const ROUTE_NOT_FOUND = 'Recurso no encontrado';
 const INVALID_JSON_BODY = 'El cuerpo de la petición no es un JSON válido';
 
 const JSON_PARSE_FAILED = 'entity.parse.failed';
+
+const PRISMA_ERRORS: Record<string, MappedError> = {
+  P2002: {
+    statusCode: HttpStatus.CONFLICT,
+    message: 'Ya existe un registro con esos datos',
+  },
+  P2025: {
+    statusCode: HttpStatus.NOT_FOUND,
+    message: 'El registro solicitado no existe',
+  },
+  P2003: {
+    statusCode: HttpStatus.CONFLICT,
+    message:
+      'La operación no es válida porque hace referencia a datos relacionados',
+  },
+};
 
 const NEST_ROUTE_NOT_FOUND = /^Cannot [A-Z]+ \//;
 
@@ -125,6 +142,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
       isJsonParseError(exception.cause)
     ) {
       return { statusCode: HttpStatus.BAD_REQUEST, message: INVALID_JSON_BODY };
+    }
+    if (
+      exception instanceof Prisma.PrismaClientKnownRequestError &&
+      exception.code in PRISMA_ERRORS
+    ) {
+      return PRISMA_ERRORS[exception.code];
     }
     return null;
   }
