@@ -420,6 +420,51 @@ Dentro de `frontend/`:
 | `npm run build` | Revisa tipos y compila en `dist/` |
 | `npm run preview` | Sirve lo compilado para probarlo antes de publicar |
 
+## Despliegue en Vercel
+
+Dos proyectos de Vercel desde este mismo repositorio, uno por carpeta. Un push a `main` publica producción; un push a otra rama crea una vista previa (Preview) protegida.
+
+### Backend
+
+| Ajuste | Valor |
+| --- | --- |
+| Root Directory | `backend` |
+| Application Preset | NestJS (Vercel avisa "Possible configuration mismatch" porque ve `vite`, que solo usa Vitest; se deja NestJS) |
+| Build e Install | Los que vienen por defecto (`npm install` ejecuta `prisma generate`; `npm run build` ejecuta `nest build`) |
+| Variables | `DATABASE_URL` y `DIRECT_URL` (base de producción), `NODE_ENV=production`, `FRONTEND_URL` (dirección del frontend publicado) |
+
+No se cargan `PORT` (Vercel usa el suyo) ni `SEED_PASSWORD`. La publicación no aplica migraciones; se aplican a mano desde `backend/`:
+
+```bash
+DOTENV_PATH=.env.production npx prisma migrate deploy
+```
+
+Comprobar el backend publicado:
+
+```bash
+curl https://mi-auto-al-dia-backend.vercel.app/api/health
+```
+
+Respuesta esperada: `{"status":"ok"}`.
+
+### Frontend
+
+| Ajuste | Valor |
+| --- | --- |
+| Root Directory | `frontend` |
+| Application Preset | Vite |
+| Variables | `VITE_API_URL=https://mi-auto-al-dia-backend.vercel.app` (sin barra final) |
+
+Después de publicar el frontend, en el proyecto del backend `FRONTEND_URL` debe valer `https://mi-auto-al-dia-frontend.vercel.app` (sin barra final). Cambiar una variable en Vercel no afecta lo ya publicado: hay que volver a publicar (Deployments → ⋯ → Redeploy).
+
+Comprobar que el backend acepta al frontend publicado:
+
+```bash
+curl -i -H "Origin: https://mi-auto-al-dia-frontend.vercel.app" https://mi-auto-al-dia-backend.vercel.app/api/health
+```
+
+La respuesta debe traer `access-control-allow-origin` con la dirección del frontend. Con cualquier otro origen, ese encabezado no aparece.
+
 ## Estado
 
 - [x] Inicialización de backend y frontend (ambos levantan en local)
@@ -427,4 +472,5 @@ Dentro de `frontend/`:
 - [x] Base del backend: configuración validada, prefijo `/api`, CORS, validación de datos, manejo de errores, registro y `/api/health`
 - [x] Base de datos (Prisma + Neon): esquema, migraciones y datos iniciales; bases de desarrollo y producción separadas
 - [ ] Cuentas, órdenes de trabajo, presupuestos y notificaciones
-- [ ] Pruebas y despliegue en Vercel
+- [x] Frontend base con rutas por perfil; frontend y backend publicados en Vercel
+- [ ] Plan de pruebas (manuales, rendimiento, carga y estrés)
