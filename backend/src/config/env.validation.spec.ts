@@ -5,6 +5,9 @@ const validConfig = {
   NODE_ENV: 'development',
   FRONTEND_URL: 'http://localhost:5173',
   DATABASE_URL: 'postgresql://usuario:clave@localhost:5432/miauto',
+  JWT_SECRET: 'secreto-ficticio-de-32-caracteres-o-mas',
+  RESEND_API_KEY: 'clave-ficticia',
+  MAIL_FROM: 'avisos@prueba.example',
 };
 
 describe('validateEnv', () => {
@@ -74,5 +77,50 @@ describe('validateEnv', () => {
         validateEnv({ ...validConfig, DATABASE_URL: url }).DATABASE_URL,
       ).toBe(url);
     });
+  });
+
+  describe('variables de cuentas (spec 004)', () => {
+    it.each(['JWT_SECRET', 'RESEND_API_KEY', 'MAIL_FROM'])(
+      'RF-02, RF-05, RF-10: falla si falta %s y nombra la variable',
+      (name) => {
+        expect(() =>
+          validateEnv({ ...validConfig, [name]: undefined }),
+        ).toThrow(new RegExp(`${name} es obligatoria`));
+      },
+    );
+
+    it('RF-05, RF-10: rechaza una RESEND_API_KEY vacía', () => {
+      expect(() => validateEnv({ ...validConfig, RESEND_API_KEY: '' })).toThrow(
+        /RESEND_API_KEY no puede estar vacía/,
+      );
+    });
+
+    it('RF-02: rechaza un JWT_SECRET de 31 caracteres', () => {
+      expect(() =>
+        validateEnv({ ...validConfig, JWT_SECRET: 'a'.repeat(31) }),
+      ).toThrow(/JWT_SECRET debe tener al menos 32 caracteres/);
+    });
+
+    it('RF-02: acepta un JWT_SECRET de 32 caracteres', () => {
+      const secret = 'a'.repeat(32);
+      expect(
+        validateEnv({ ...validConfig, JWT_SECRET: secret }).JWT_SECRET,
+      ).toBe(secret);
+    });
+
+    it('RF-05, RF-10: rechaza un MAIL_FROM que no es un correo', () => {
+      expect(() =>
+        validateEnv({ ...validConfig, MAIL_FROM: 'sin-arroba' }),
+      ).toThrow(/MAIL_FROM debe ser un correo válido/);
+    });
+
+    it.each(['onboarding@resend.dev', 'MiAuto al Día <avisos@prueba.example>'])(
+      'RF-05, RF-10: acepta el MAIL_FROM %s',
+      (from) => {
+        expect(validateEnv({ ...validConfig, MAIL_FROM: from }).MAIL_FROM).toBe(
+          from,
+        );
+      },
+    );
   });
 });

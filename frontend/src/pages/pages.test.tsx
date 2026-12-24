@@ -1,21 +1,24 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { SessionProvider } from '../session/session-context';
 import { ClientVehiclesPage } from './client-vehicles-page';
 import { LoginPage } from './login-page';
 import { NotFoundPage } from './not-found-page';
 import { WorkshopDashboardPage } from './workshop-dashboard-page';
 
 describe('Páginas', () => {
-  it('RF-02: inicio de sesión muestra el título y el aviso, sin formulario', () => {
-    render(<LoginPage />);
+  it('RF-02: inicio de sesión muestra el título', () => {
+    render(
+      <MemoryRouter>
+        <SessionProvider>
+          <LoginPage />
+        </SessionProvider>
+      </MemoryRouter>,
+    );
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Iniciar sesión' }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText('El inicio de sesión estará disponible próximamente.'),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
   it('RF-03: el panel del taller muestra su título y su mensaje', () => {
