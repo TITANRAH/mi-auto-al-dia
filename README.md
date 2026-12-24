@@ -144,20 +144,17 @@ No se usó `npx prisma init`, porque además de la configuración crea archivos 
 | `prisma7.config.ts` | Configuración de Prisma 7: carga el `.env`, indica el esquema, la carpeta de migraciones, el comando del seed y que la CLI se conecta por `DIRECT_URL` |
 | `prisma/schema.prisma` | Esquema de la base de datos; el cliente se genera en `src/generated/prisma` |
 | `prisma/seed-datos.json` | Datos iniciales: estados, regiones y comunas de Chile, marcas y modelos, taller TCcars y usuarios de demostración (sin contraseñas) |
-
-Otros cambios:
-
-- `package.json`: script `"postinstall": "prisma generate"`, para que `npm install` genere el cliente de Prisma, y `"engines": { "node": ">=22.18" }`.
-- `.gitignore`: se ignora `backend/src/generated/`, porque es código generado.
-- `.oxlintrc.json`: `ignorePatterns` excluye `src/generated/**` del linter.
 | `prisma/seed/seed-password.ts` | Lee `SEED_PASSWORD` del entorno; el seed se detiene si falta o está vacía |
 | `prisma/seed/seed-data.ts` | Tipos TypeScript del archivo `seed-datos.json` |
 | `prisma/seed.ts` | Punto de entrada del seed: lee la contraseña, calcula el hash y llama a `runSeed` |
 | `prisma/seed/run-seed.ts` | Carga los datos iniciales en una sola transacción; si un registro ya existe no lo modifica, así se puede repetir |
 | `src/prisma/prisma.service.ts` y `prisma.module.ts` | Conexión del backend a la base: `PrismaService` (cliente de Prisma con el adaptador `PrismaPg` y `DATABASE_URL`) en un módulo global que cualquier módulo puede usar. La conexión se abre con la primera consulta |
 
+Otros cambios:
 
-
+- `package.json`: script `"postinstall": "prisma generate"`, para que `npm install` genere el cliente de Prisma, y `"engines": { "node": ">=22.18" }`.
+- `.gitignore`: se ignora `backend/src/generated/`, porque es código generado.
+- `.oxlintrc.json`: `ignorePatterns` excluye `src/generated/**` del linter.
 
 Comprobar que la configuración es válida:
 
@@ -312,6 +309,7 @@ npm install -D vitest jsdom @testing-library/react @testing-library/jest-dom @te
 | Archivo | Cambio |
 | --- | --- |
 | `vite.config.ts` | `defineConfig` se importa de `vitest/config` y se agrega el bloque `test`: entorno `jsdom` (navegador simulado), `globals`, `setupFiles` y los archivos de prueba `src/**/*.test.{ts,tsx}` |
+| `vite.config.ts` (`test.css`) | Vitest entrega vacíos los archivos CSS; con `css: { include: [/index\.css/] }` sí lee `index.css`, que necesita la prueba de contraste |
 | `src/test/setup.ts` | Carga las comprobaciones de jest-dom (`toBeInTheDocument`, etc.) antes de cada prueba |
 | `tsconfig.app.json` | Agrega `vitest/globals` a `types` |
 | `.prettierrc` | Misma configuración que el backend (comillas simples y coma final) |
@@ -370,6 +368,7 @@ Dentro de `backend/`:
 | --- | --- |
 | `npm test` | Pruebas unitarias |
 | `npm run test:e2e` | Pruebas de integración (levantan la aplicación y envían peticiones HTTP reales) |
+| `npm run test:db` | Pruebas contra la base de desarrollo; necesita `DATABASE_URL` en `backend/.env` (tarda cerca de 2 minutos) |
 | `npm run test:cov` | Pruebas unitarias con informe de cobertura |
 | `npm run lint` | Revisión de estilo y errores con oxlint |
 | `npm run build` | Compila el proyecto |
@@ -412,7 +411,7 @@ Dentro de `frontend/`:
 
 | Comando | Qué hace |
 | --- | --- |
-| `npm test` | Pruebas de componentes con Vitest y Testing Library |
+| `npm test` | Pruebas de componentes, rutas y contraste del borde de foco, con Vitest y Testing Library |
 | `npm run test:watch` | Las mismas pruebas, repitiéndose al guardar |
 | `npm run test:cov` | Pruebas con informe de cobertura |
 | `npm run lint` | Revisión con oxlint |
