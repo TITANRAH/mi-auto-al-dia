@@ -6,7 +6,7 @@ import {
   Post,
   type INestApplication,
 } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
+import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import { IsInt, IsString, Min } from 'class-validator';
 import { AppModule } from '../../src/app.module.js';
 import { configureApp } from '../../src/app.setup.js';
@@ -43,11 +43,17 @@ class TestErrorsController {
 export const TEST_FRONTEND_URL =
   process.env.FRONTEND_URL ?? 'http://localhost:5173';
 
-export async function createTestApp(): Promise<INestApplication> {
-  const moduleRef = await Test.createTestingModule({
-    imports: [AppModule],
-    controllers: [TestErrorsController],
-  }).compile();
+export async function createTestApp(
+  customize: (builder: TestingModuleBuilder) => TestingModuleBuilder = (
+    builder,
+  ) => builder,
+): Promise<INestApplication> {
+  const moduleRef = await customize(
+    Test.createTestingModule({
+      imports: [AppModule],
+      controllers: [TestErrorsController],
+    }),
+  ).compile();
 
   const app = moduleRef.createNestApplication({ logger: false });
   configureApp(app, TEST_FRONTEND_URL);

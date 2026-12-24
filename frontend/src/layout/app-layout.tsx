@@ -1,17 +1,43 @@
-import { Link, Outlet } from 'react-router';
+import { Link, Outlet, useNavigate } from 'react-router';
 import { ServerStatus } from '../components/server-status';
+import { TextLink } from '../components/text-link';
+import { Button } from '../components/ui/button';
+import { useAuth, useSession, type Role } from '../session/session-context';
+
+function SessionMenu({ role }: { role: Role }) {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
+  function closeSession() {
+    logout();
+    void navigate('/iniciar-sesion');
+  }
+
+  return (
+    <nav aria-label="Tu cuenta" className="flex flex-wrap items-center gap-4">
+      {role === 'TALLER' && <TextLink to="/taller/clientes">Clientes</TextLink>}
+      <TextLink to="/perfil">Mi perfil</TextLink>
+      <Button variant="outline" onClick={closeSession}>
+        Cerrar sesión
+      </Button>
+    </nav>
+  );
+}
 
 export function AppLayout() {
+  const session = useSession();
+
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="border-b">
-        <div className="mx-auto flex max-w-5xl items-center px-4 py-3">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Link
             to="/"
             className="rounded-sm text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             MiAuto al Día
           </Link>
+          {session && <SessionMenu role={session.role} />}
         </div>
       </header>
 

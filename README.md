@@ -114,8 +114,25 @@ cp .env.example .env
 | `DATABASE_URL` | Sí | Dirección de Neon **con** `-pooler`: la usa el backend para sus consultas |
 | `DIRECT_URL` | Para migrar | La misma dirección **sin** `-pooler`: la usa Prisma para crear y modificar tablas |
 | `SEED_PASSWORD` | Para el seed | Contraseña de los usuarios de demostración que crea el seed |
+| `JWT_SECRET` | Sí | Clave con que se firman las sesiones: 32 caracteres o más y distinta en cada entorno. Se genera con `openssl rand -hex 32` |
+| `RESEND_API_KEY` | Sí | Clave de [Resend](https://resend.com), el servicio que envía los correos |
+| `MAIL_FROM` | Sí | Remitente de los correos. Sin dominio propio: `onboarding@resend.dev`, que solo envía al correo de la cuenta de Resend |
+
+Si falta una variable obligatoria o no es válida, el backend no arranca e indica cuál es.
 
 Las pruebas e2e no usan `.env`: sus valores están fijos en `backend/vitest.config.e2e.ts`.
+
+### Sesiones y correos (backend)
+
+```bash
+cd backend
+npm install @nestjs/jwt resend
+```
+
+Versiones instaladas: @nestjs/jwt 12.0.6 y resend 6.51.2.
+
+- **@nestjs/jwt:** crea y revisa los tokens de sesión.
+- **resend:** envía los correos de invitación y de recuperación de contraseña.
 
 ### Base de datos con Prisma (backend)
 
@@ -292,6 +309,21 @@ npx shadcn@latest add button
 
 El componente se copia en `src/components/ui/` y se importa con `import { Button } from "@/components/ui/button"`.
 
+### Formularios y componentes base (frontend)
+
+```bash
+cd frontend
+npm install react-hook-form zod @hookform/resolvers
+npx shadcn@latest add button input label checkbox
+```
+
+Versiones instaladas: react-hook-form 7.94.0, zod 4.6.7 y @hookform/resolvers 7.0.27.
+
+- **react-hook-form:** maneja los datos, los errores y el envío de cada formulario.
+- **zod:** describe las reglas de cada campo.
+- **@hookform/resolvers:** conecta los esquemas de Zod con React Hook Form.
+- **shadcn/ui:** copia los 4 componentes en `src/components/ui/`.
+
 ### Rutas, pruebas y formato (frontend)
 
 Comandos ejecutados dentro de `frontend/`:
@@ -398,8 +430,15 @@ Abrir `http://localhost:5173`. Sin sesión, la raíz lleva a `/iniciar-sesion`, 
 | Dirección | Qué se ve |
 | --- | --- |
 | `/` | Redirige según la sesión: al inicio de sesión o al panel del perfil |
-| `/iniciar-sesion` | Inicio de sesión (disponible en la etapa de cuentas) |
+| `/iniciar-sesion` | Inicio de sesión |
+| `/recuperar-contrasena` | Pedir un enlace para recuperar la contraseña |
+| `/nueva-contrasena` | Crear la contraseña nueva desde el enlace del correo |
+| `/activar-cuenta` | El cliente crea su contraseña desde la invitación |
+| `/perfil` | Datos y contraseña del usuario (con sesión) |
 | `/taller` | Panel del taller (solo perfil TALLER) |
+| `/taller/clientes` | Lista de clientes con búsqueda (solo perfil TALLER) |
+| `/taller/clientes/nuevo` | Registrar un cliente (solo perfil TALLER) |
+| `/taller/clientes/:id` | Ficha de un cliente: editar y reenviar la invitación (solo perfil TALLER) |
 | `/cliente` | Mis vehículos (solo perfil CLIENTE) |
 | cualquier otra | Página no encontrada |
 
@@ -411,7 +450,7 @@ Dentro de `frontend/`:
 
 | Comando | Qué hace |
 | --- | --- |
-| `npm test` | Pruebas de componentes, rutas y contraste del borde de foco, con Vitest y Testing Library |
+| `npm test` | Pruebas de componentes, formularios, sesión, rutas y contraste del borde de foco, con Vitest y Testing Library |
 | `npm run test:watch` | Las mismas pruebas, repitiéndose al guardar |
 | `npm run test:cov` | Pruebas con informe de cobertura |
 | `npm run lint` | Revisión con oxlint |
@@ -430,7 +469,7 @@ Dos proyectos de Vercel desde este mismo repositorio, uno por carpeta. Un push a
 | Root Directory | `backend` |
 | Application Preset | NestJS (Vercel avisa "Possible configuration mismatch" porque ve `vite`, que solo usa Vitest; se deja NestJS) |
 | Build e Install | Los que vienen por defecto (`npm install` ejecuta `prisma generate`; `npm run build` ejecuta `nest build`) |
-| Variables | `DATABASE_URL` y `DIRECT_URL` (base de producción), `NODE_ENV=production`, `FRONTEND_URL` (dirección del frontend publicado) |
+| Variables | `DATABASE_URL` y `DIRECT_URL` (base de producción), `NODE_ENV=production`, `FRONTEND_URL` (dirección del frontend publicado), `JWT_SECRET` (distinta a la de desarrollo), `RESEND_API_KEY` y `MAIL_FROM` |
 
 No se cargan `PORT` (Vercel usa el suyo) ni `SEED_PASSWORD`. La publicación no aplica migraciones; se aplican a mano desde `backend/`:
 
@@ -470,6 +509,7 @@ La respuesta debe traer `access-control-allow-origin` con la dirección del fron
 - [x] Tailwind CSS y shadcn/ui configurados en el frontend
 - [x] Base del backend: configuración validada, prefijo `/api`, CORS, validación de datos, manejo de errores, registro y `/api/health`
 - [x] Base de datos (Prisma + Neon): esquema, migraciones y datos iniciales; bases de desarrollo y producción separadas
-- [ ] Cuentas, órdenes de trabajo, presupuestos y notificaciones
+- [ ] Cuentas y clientes: programado y probado en local; falta publicarlo
+- [ ] Órdenes de trabajo, presupuestos y notificaciones
 - [x] Frontend base con rutas por perfil; frontend y backend publicados en Vercel
 - [ ] Plan de pruebas (manuales, rendimiento, carga y estrés)

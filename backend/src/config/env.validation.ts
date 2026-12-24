@@ -2,12 +2,15 @@ import 'reflect-metadata';
 import { plainToInstance, Type } from 'class-transformer';
 import {
   IsDefined,
+  IsEmail,
   IsEnum,
   IsInt,
+  IsNotEmpty,
   IsUrl,
   Matches,
   Max,
   Min,
+  MinLength,
   validateSync,
 } from 'class-validator';
 
@@ -43,6 +46,23 @@ export class EnvironmentVariables {
       'DATABASE_URL debe ser una dirección de PostgreSQL (postgres:// o postgresql://)',
   })
   DATABASE_URL!: string;
+
+  @IsDefined({ message: 'JWT_SECRET es obligatoria' })
+  @MinLength(32, {
+    message: 'JWT_SECRET debe tener al menos 32 caracteres',
+  })
+  JWT_SECRET!: string;
+
+  @IsDefined({ message: 'RESEND_API_KEY es obligatoria' })
+  @IsNotEmpty({ message: 'RESEND_API_KEY no puede estar vacía' })
+  RESEND_API_KEY!: string;
+
+  @IsDefined({ message: 'MAIL_FROM es obligatoria' })
+  @IsEmail(
+    { allow_display_name: true },
+    { message: 'MAIL_FROM debe ser un correo válido' },
+  )
+  MAIL_FROM!: string;
 }
 
 export function validateEnv(

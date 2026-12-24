@@ -4,7 +4,7 @@ import { useSession, type Role } from '../session/session-context';
 import { homePathFor } from './home-path';
 
 type RequireRoleProps = {
-  role: Role;
+  role?: Role;
   children: ReactNode;
 };
 
@@ -13,7 +13,7 @@ export function RequireRole({ role, children }: RequireRoleProps) {
 
   if (!session) return <Navigate to="/iniciar-sesion" replace />;
 
-  if (session.role !== role) {
+  if (role && session.role !== role) {
     return <Navigate to={homePathFor(session.role)} replace />;
   }
 
