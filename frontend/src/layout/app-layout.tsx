@@ -15,7 +15,13 @@ function SessionMenu({ role }: { role: Role }) {
 
   return (
     <nav aria-label="Tu cuenta" className="flex flex-wrap items-center gap-4">
-      {role === 'TALLER' && <TextLink to="/taller/clientes">Clientes</TextLink>}
+      {role === 'TALLER' && (
+        <>
+          <TextLink to="/taller/clientes">Clientes</TextLink>
+          <TextLink to="/taller/vehiculos">Vehículos</TextLink>
+          <TextLink to="/taller/diagnosticos">Diagnósticos</TextLink>
+        </>
+      )}
       <TextLink to="/perfil">Mi perfil</TextLink>
       <Button variant="outline" onClick={closeSession}>
         Cerrar sesión
