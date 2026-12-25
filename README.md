@@ -438,7 +438,13 @@ Abrir `http://localhost:5173`. Sin sesión, la raíz lleva a `/iniciar-sesion`, 
 | `/taller` | Panel del taller (solo perfil TALLER) |
 | `/taller/clientes` | Lista de clientes con búsqueda (solo perfil TALLER) |
 | `/taller/clientes/nuevo` | Registrar un cliente (solo perfil TALLER) |
-| `/taller/clientes/:id` | Ficha de un cliente: editar y reenviar la invitación (solo perfil TALLER) |
+| `/taller/clientes/:id` | Ficha de un cliente: editar, reenviar la invitación y ver sus vehículos (solo perfil TALLER) |
+| `/taller/clientes/:id/vehiculos/nuevo` | Registrar un vehículo del cliente (solo perfil TALLER) |
+| `/taller/vehiculos` | Lista de vehículos con búsqueda (solo perfil TALLER) |
+| `/taller/vehiculos/:id` | Ver y editar un vehículo (solo perfil TALLER) |
+| `/taller/diagnosticos` | Tipos de diagnóstico: lista, desactivar y reactivar (solo perfil TALLER) |
+| `/taller/diagnosticos/nuevo` | Crear un tipo de diagnóstico (solo perfil TALLER) |
+| `/taller/diagnosticos/:id` | Editar un tipo de diagnóstico (solo perfil TALLER) |
 | `/cliente` | Mis vehículos (solo perfil CLIENTE) |
 | cualquier otra | Página no encontrada |
 
@@ -509,7 +515,8 @@ La respuesta debe traer `access-control-allow-origin` con la dirección del fron
 - [x] Tailwind CSS y shadcn/ui configurados en el frontend
 - [x] Base del backend: configuración validada, prefijo `/api`, CORS, validación de datos, manejo de errores, registro y `/api/health`
 - [x] Base de datos (Prisma + Neon): esquema, migraciones y datos iniciales; bases de desarrollo y producción separadas
-- [ ] Cuentas y clientes: programado y probado en local; falta publicarlo
+- [x] Cuentas y clientes: inicio de sesión, recuperación de contraseña, perfil y clientes con invitación por correo; publicado
+- [x] Vehículos de los clientes y tipos de diagnóstico del taller
 - [ ] Órdenes de trabajo, presupuestos y notificaciones
 - [x] Frontend base con rutas por perfil; frontend y backend publicados en Vercel
 - [ ] Plan de pruebas (manuales, rendimiento, carga y estrés)

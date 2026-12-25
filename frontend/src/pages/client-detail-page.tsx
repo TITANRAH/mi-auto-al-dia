@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router';
+import { ClientVehicles } from '../components/client-vehicles';
 import { FormAlert } from '../components/form-alert';
 import { FormField } from '../components/form-field';
 import { LoadState } from '../components/load-state';
@@ -115,6 +116,7 @@ function ClientForm({ initialClient }: { initialClient: Client }) {
         </Button>
       </form>
       {isInvited && <ResendInvitation clientId={client.id} />}
+      <ClientVehicles clientId={client.id} />
     </>
   );
 }

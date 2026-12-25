@@ -9,5 +9,6 @@ import { ClientsService } from './clients.service.js';
   imports: [AuthModule, NotificationsModule],
   controllers: [ClientsController],
   providers: [ClientsService, ClientsRepository],
+  exports: [ClientsService],
 })
 export class ClientsModule {}

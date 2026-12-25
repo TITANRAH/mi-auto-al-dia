@@ -1,10 +1,13 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { mockApi, renderApp } from '../test/render-app';
+import { vehicle } from '../test/workshop-data';
 
 const GET = 'GET /clients/7';
 const SAVE = 'PATCH /clients/7';
 const RESEND = 'POST /clients/7/invitation';
+const VEHICLES = 'GET /clients/7/vehicles';
+const noVehicles = { [VEHICLES]: { status: 200, body: [] } };
 const invited = {
   id: 7,
   name: 'Ana Díaz',
@@ -20,6 +23,7 @@ const save = () =>
 describe('ClientDetailPage', () => {
   it('RF-12, RF-13: un cliente activo tiene el correo bloqueado y no se puede invitar', async () => {
     const api = mockApi({
+      ...noVehicles,
       [GET]: { status: 200, body: active },
       [SAVE]: { status: 200, body: { client: active, emailSent: null } },
     });
@@ -44,6 +48,7 @@ describe('ClientDetailPage', () => {
     async (emailSent, text) => {
       const email = 'ana.diaz@prueba.example';
       const api = mockApi({
+        ...noVehicles,
         [GET]: { status: 200, body: invited },
         [SAVE]: {
           status: 200,
@@ -69,6 +74,7 @@ describe('ClientDetailPage', () => {
   it('RF-12: muestra el motivo si el correo ya está en uso', async () => {
     const message = 'Ese correo ya está en uso';
     mockApi({
+      ...noVehicles,
       [GET]: { status: 200, body: invited },
       [SAVE]: { status: 409, body: { message } },
     });
@@ -87,6 +93,7 @@ describe('ClientDetailPage', () => {
     'RF-13: reenvía la invitación (correo enviado: %s)',
     async (emailSent, text) => {
       mockApi({
+        ...noVehicles,
         [GET]: { status: 200, body: invited },
         [RESEND]: { status: 200, body: { emailSent } },
       });
@@ -102,6 +109,7 @@ describe('ClientDetailPage', () => {
 
   it('RF-11: un cliente de otro taller no existe', async () => {
     mockApi({
+      ...noVehicles,
       [GET]: { status: 404, body: { message: 'El cliente no existe' } },
     });
     renderApp('/taller/clientes/7', 'TALLER');
@@ -110,5 +118,31 @@ describe('ClientDetailPage', () => {
     expect(
       screen.getByRole('link', { name: 'Volver a clientes' }),
     ).toHaveAttribute('href', '/taller/clientes');
+  });
+
+  it('RF-06 (spec 005): muestra los vehículos del cliente y permite registrar otro', async () => {
+    mockApi({
+      [GET]: { status: 200, body: active },
+      [VEHICLES]: { status: 200, body: [vehicle] },
+    });
+    renderApp('/taller/clientes/7', 'TALLER');
+
+    expect(await screen.findByRole('link', { name: 'KXTR21' })).toHaveAttribute(
+      'href',
+      '/taller/vehiculos/3',
+    );
+    expect(screen.getByText(/Toyota Yaris/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Registrar vehículo' }),
+    ).toHaveAttribute('href', '/taller/clientes/7/vehiculos/nuevo');
+  });
+
+  it('RF-06 (spec 005): avisa si el cliente no tiene vehículos', async () => {
+    mockApi({ [GET]: { status: 200, body: active }, ...noVehicles });
+    renderApp('/taller/clientes/7', 'TALLER');
+
+    expect(
+      await screen.findByText('Este cliente aún no tiene vehículos'),
+    ).toBeInTheDocument();
   });
 });
