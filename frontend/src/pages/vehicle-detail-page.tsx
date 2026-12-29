@@ -4,6 +4,7 @@ import { FormAlert } from '../components/form-alert';
 import { LoadState } from '../components/load-state';
 import { TextLink } from '../components/text-link';
 import { VehicleForm } from '../components/vehicle-form';
+import { VehicleOrders } from '../components/vehicle-orders';
 import { apiRequest } from '../lib/api-client';
 import { useApiData } from '../lib/use-api-data';
 import type { Brand, Vehicle } from '../lib/vehicle';
@@ -68,6 +69,7 @@ function VehicleEditor({ initialVehicle, brands }: VehicleEditorProps) {
           setNotice('Datos guardados.');
         }}
       />
+      <VehicleOrders vehicleId={vehicle.id} />
     </>
   );
 }

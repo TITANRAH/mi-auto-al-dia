@@ -435,13 +435,15 @@ Abrir `http://localhost:5173`. Sin sesión, la raíz lleva a `/iniciar-sesion`, 
 | `/nueva-contrasena` | Crear la contraseña nueva desde el enlace del correo |
 | `/activar-cuenta` | El cliente crea su contraseña desde la invitación |
 | `/perfil` | Datos y contraseña del usuario (con sesión) |
-| `/taller` | Panel del taller (solo perfil TALLER) |
+| `/taller` | Panel del taller: órdenes abiertas (solo perfil TALLER) |
 | `/taller/clientes` | Lista de clientes con búsqueda (solo perfil TALLER) |
 | `/taller/clientes/nuevo` | Registrar un cliente (solo perfil TALLER) |
 | `/taller/clientes/:id` | Ficha de un cliente: editar, reenviar la invitación y ver sus vehículos (solo perfil TALLER) |
 | `/taller/clientes/:id/vehiculos/nuevo` | Registrar un vehículo del cliente (solo perfil TALLER) |
 | `/taller/vehiculos` | Lista de vehículos con búsqueda (solo perfil TALLER) |
-| `/taller/vehiculos/:id` | Ver y editar un vehículo (solo perfil TALLER) |
+| `/taller/vehiculos/:id` | Ver y editar un vehículo, y ver sus órdenes (solo perfil TALLER) |
+| `/taller/vehiculos/:id/ordenes/nueva` | Registrar una orden de trabajo (solo perfil TALLER) |
+| `/taller/ordenes/:id` | Ver, corregir e imprimir una orden (solo perfil TALLER) |
 | `/taller/diagnosticos` | Tipos de diagnóstico: lista, desactivar y reactivar (solo perfil TALLER) |
 | `/taller/diagnosticos/nuevo` | Crear un tipo de diagnóstico (solo perfil TALLER) |
 | `/taller/diagnosticos/:id` | Editar un tipo de diagnóstico (solo perfil TALLER) |
@@ -517,6 +519,7 @@ La respuesta debe traer `access-control-allow-origin` con la dirección del fron
 - [x] Base de datos (Prisma + Neon): esquema, migraciones y datos iniciales; bases de desarrollo y producción separadas
 - [x] Cuentas y clientes: inicio de sesión, recuperación de contraseña, perfil y clientes con invitación por correo; publicado
 - [x] Vehículos de los clientes y tipos de diagnóstico del taller
-- [ ] Órdenes de trabajo, presupuestos y notificaciones
+- [x] Órdenes de trabajo: registro, corrección, panel y comprobante impreso
+- [ ] Estados con fotografías, presupuestos y notificaciones
 - [x] Frontend base con rutas por perfil; frontend y backend publicados en Vercel
 - [ ] Plan de pruebas (manuales, rendimiento, carga y estrés)

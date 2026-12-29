@@ -9,9 +9,11 @@ import { DiagnosticTypesPage } from '../pages/diagnostic-types-page';
 import { LoginPage } from '../pages/login-page';
 import { NewClientPage } from '../pages/new-client-page';
 import { NewDiagnosticTypePage } from '../pages/new-diagnostic-type-page';
+import { NewOrderPage } from '../pages/new-order-page';
 import { NewPasswordPage } from '../pages/new-password-page';
 import { NewVehiclePage } from '../pages/new-vehicle-page';
 import { NotFoundPage } from '../pages/not-found-page';
+import { OrderDetailPage } from '../pages/order-detail-page';
 import { PasswordRecoveryPage } from '../pages/password-recovery-page';
 import { ProfilePage } from '../pages/profile-page';
 import { VehicleDetailPage } from '../pages/vehicle-detail-page';
@@ -90,6 +92,22 @@ export function AppRoutes() {
           element={
             <RequireRole role="TALLER">
               <VehicleDetailPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="taller/vehiculos/:id/ordenes/nueva"
+          element={
+            <RequireRole role="TALLER">
+              <NewOrderPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="taller/ordenes/:id"
+          element={
+            <RequireRole role="TALLER">
+              <OrderDetailPage />
             </RequireRole>
           }
         />

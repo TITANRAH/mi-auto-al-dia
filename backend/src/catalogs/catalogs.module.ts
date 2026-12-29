@@ -16,5 +16,6 @@ import { DiagnosticTypesService } from './diagnostic-types.service.js';
     DiagnosticTypesService,
     DiagnosticTypesRepository,
   ],
+  exports: [DiagnosticTypesService],
 })
 export class CatalogsModule {}

@@ -13,5 +13,5 @@ export function useListParams() {
     });
   }
 
-  return { search, query, goTo };
+  return { search, page, query, goTo };
 }

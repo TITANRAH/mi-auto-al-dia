@@ -10,5 +10,6 @@ import { VehiclesService } from './vehicles.service.js';
   imports: [AuthModule, ClientsModule],
   controllers: [ClientVehiclesController, VehiclesController],
   providers: [VehiclesService, VehiclesRepository],
+  exports: [VehiclesService],
 })
 export class VehiclesModule {}

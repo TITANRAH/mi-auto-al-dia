@@ -129,4 +129,21 @@ describe('DiagnosticTypesService', () => {
     );
     expect(update).not.toHaveBeenCalled();
   });
+
+  it('RF-03 (006): entrega para la orden solo un diagnóstico activo del taller', async () => {
+    const { service, findById } = createService();
+
+    await expect(service.findActive(WORKSHOP_ID, general.id)).resolves.toEqual(
+      general,
+    );
+    expect(findById).toHaveBeenCalledWith(WORKSHOP_ID, general.id);
+
+    findById.mockResolvedValue(electric);
+    await expect(
+      service.findActive(WORKSHOP_ID, electric.id),
+    ).resolves.toBeNull();
+
+    findById.mockResolvedValue(null);
+    await expect(service.findActive(WORKSHOP_ID, 9)).resolves.toBeNull();
+  });
 });

@@ -1,3 +1,5 @@
+import { formatNumber } from './utils';
+
 export type DiagnosticType = {
   id: number;
   name: string;
@@ -6,7 +8,7 @@ export type DiagnosticType = {
 };
 
 export function formatPrice(price: number): string {
-  return `$${String(price).replace(/\B(?=(\d{3})+$)/g, '.')}`;
+  return `$${formatNumber(price)}`;
 }
 
 export function sortDiagnosticTypes(types: DiagnosticType[]): DiagnosticType[] {

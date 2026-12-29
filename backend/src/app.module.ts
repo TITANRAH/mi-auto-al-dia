@@ -5,6 +5,7 @@ import { CatalogsModule } from './catalogs/catalogs.module.js';
 import { ClientsModule } from './clients/clients.module.js';
 import { validateEnv } from './config/env.validation.js';
 import { HealthModule } from './health/health.module.js';
+import { OrdersModule } from './orders/orders.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { VehiclesModule } from './vehicles/vehicles.module.js';
 
@@ -17,6 +18,7 @@ import { VehiclesModule } from './vehicles/vehicles.module.js';
     ClientsModule,
     CatalogsModule,
     VehiclesModule,
+    OrdersModule,
   ],
 })
 export class AppModule {}
