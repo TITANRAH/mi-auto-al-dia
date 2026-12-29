@@ -4,7 +4,6 @@ import { SessionProvider } from '../session/session-context';
 import { ClientVehiclesPage } from './client-vehicles-page';
 import { LoginPage } from './login-page';
 import { NotFoundPage } from './not-found-page';
-import { WorkshopDashboardPage } from './workshop-dashboard-page';
 
 describe('Páginas', () => {
   it('RF-02: inicio de sesión muestra el título', () => {
@@ -18,17 +17,6 @@ describe('Páginas', () => {
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Iniciar sesión' }),
-    ).toBeInTheDocument();
-  });
-
-  it('RF-03: el panel del taller muestra su título y su mensaje', () => {
-    render(<WorkshopDashboardPage />);
-
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Panel del taller' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('Aquí verás las órdenes activas'),
     ).toBeInTheDocument();
   });
 

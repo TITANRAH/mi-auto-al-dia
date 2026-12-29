@@ -32,6 +32,14 @@ export class DiagnosticTypesService {
     return type;
   }
 
+  async findActive(
+    workshopId: number,
+    id: number,
+  ): Promise<DiagnosticType | null> {
+    const type = await this.repository.findById(workshopId, id);
+    return type?.active ? type : null;
+  }
+
   async create(
     workshopId: number,
     data: DiagnosticTypeData,
